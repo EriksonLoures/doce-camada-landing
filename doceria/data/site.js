@@ -1,21 +1,62 @@
 // Edite aqui: nome, WhatsApp e cardápio.
 export const site = {
   name: "Doce Camada",
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || "5531988685442",
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || "",
   instagram: "",
 };
+
+if (!site.whatsapp) {
+  console.warn(
+    "[Doce Camada] NEXT_PUBLIC_WHATSAPP não definido. Configure o número em .env.local (local) ou nas variáveis de ambiente da hospedagem."
+  );
+}
 
 export const waLink = (text) =>
   `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
 
+const PEQUENA = "6 a 8 pessoas";
+const MEDIA = "10 a 15 pessoas";
+
 const tamanho = {
   label: "Tamanho",
-  choices: ["Pequena (serve 6 a 8 pessoas)", "Média (serve 12 a 15 pessoas)"],
+  choices: [PEQUENA, MEDIA],
 };
+
+// Preço por tamanho (em reais).
+const porTamanho = (pequena, media) => [
+  { when: { Tamanho: PEQUENA }, value: pequena },
+  { when: { Tamanho: MEDIA }, value: media },
+];
+
+// Preço dos biscoitos: muda com a decoração e a embalagem.
+const biscoito = ({ saquinho, caixinha, saquinhoDecorado, caixinhaDecorado }) => [
+  { when: { "Decoração": "Sem decoração", Embalagem: "Saquinho 100g" }, value: saquinho },
+  { when: { "Decoração": "Sem decoração", Embalagem: "Caixinha 100g" }, value: caixinha },
+  { when: { "Decoração": "Com decoração", Embalagem: "Saquinho 100g" }, value: saquinhoDecorado },
+  { when: { "Decoração": "Com decoração", Embalagem: "Caixinha 100g" }, value: caixinhaDecorado },
+];
+
+// Devolve o preço da opção escolhida, ou null se não houver preço definido.
+export const priceFor = (product, sel) => {
+  const rule = (product.prices || []).find((r) =>
+    Object.entries(r.when).every(([k, v]) => sel[k] === v)
+  );
+  return rule && rule.value != null ? rule.value : null;
+};
+
+export const formatPrice = (v) =>
+  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+// Seções do cardápio, na ordem em que aparecem.
+export const categories = [
+  { id: "tortas", title: "Tortas e taças", note: "Dois tamanhos: 6 a 8 pessoas ou 10 a 15 pessoas." },
+  { id: "biscoitos", title: "Biscoitos amanteigados", note: "Em saquinho ou caixinha de 100g." },
+];
 
 export const products = [
   {
     id: "banoffee",
+    category: "tortas",
     name: "Torta Banoffee",
     image: "/images/banoffee.jpg",
     layers: [
@@ -25,13 +66,24 @@ export const products = [
       "Creme de doce de leite",
       "Crocante de biscoito Tostines",
     ],
+    prices: porTamanho(110, 198),
     options: [
       tamanho,
       { label: "Para decorar", choices: ["Canela", "Cacau"] },
     ],
   },
   {
+    id: "morangoffe",
+    category: "tortas",
+    name: "Torta Morangoffe",
+    image: "/images/morangoffe.jpg",
+    layers: [], // TODO: descrição das camadas
+    prices: porTamanho(118, 205),
+    options: [tamanho],
+  },
+  {
     id: "bombom-morango",
+    category: "tortas",
     name: "Bombom aberto de morango",
     image: "/images/bombom-morango.jpg",
     layers: [
@@ -40,10 +92,12 @@ export const products = [
       "Mousse de chocolate branco",
       "Pedaços de brownie",
     ],
+    prices: porTamanho(115, 195),
     options: [tamanho],
   },
   {
     id: "bombom-uva",
+    category: "tortas",
     name: "Bombom aberto de uva",
     image: "/images/bombom-uva.jpg",
     layers: [
@@ -52,10 +106,12 @@ export const products = [
       "Mousse de chocolate branco",
       "Pedaços de brownie",
     ],
+    prices: porTamanho(115, 195),
     options: [tamanho],
   },
   {
     id: "red-velvet",
+    category: "tortas",
     name: "Taça Red Velvet",
     image: "/images/red-velvet.jpg",
     layers: [
@@ -64,13 +120,16 @@ export const products = [
       "Mousse de leite Ninho",
       "Geleia de frutas vermelhas",
     ],
+    prices: porTamanho(130, 220),
     options: [tamanho],
   },
   {
     id: "biscoito-tradicional",
+    category: "biscoitos",
     name: "Biscoito Amanteigado Tradicional",
     image: "/images/biscoito-tradicional.jpg",
     layers: ["Manteiga de qualidade", "Massa amanteigada artesanal", "Embalados em saquinho ou caixinha de 100g"],
+    prices: biscoito({ saquinho: 10, caixinha: 13, saquinhoDecorado: 13.5, caixinhaDecorado: 16.5 }),
     options: [
       { label: "Canela", choices: ["Sem canela", "Com canela"] },
       { label: "Decoração", choices: ["Sem decoração", "Com decoração"] },
@@ -79,9 +138,12 @@ export const products = [
   },
   {
     id: "biscoito-doce-de-leite",
+    category: "biscoitos",
     name: "Biscoito Amanteigado de Doce de Leite",
     image: "/images/biscoito-decorado.jpg",
     layers: ["Recheio de doce de leite", "Massa amanteigada artesanal", "Embalados em saquinho ou caixinha de 100g"],
+    // Preço ainda não definido: o card mostra "Preço sob consulta".
+    prices: [],
     options: [
       { label: "Canela", choices: ["Sem canela", "Com canela"] },
       { label: "Decoração", choices: ["Sem decoração", "Com decoração"] },
