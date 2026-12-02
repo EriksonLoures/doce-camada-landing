@@ -134,6 +134,8 @@ img { max-width: 100%; display: block; }
   background: var(--caramel);
   color: var(--ninho);
   font: 2.6rem var(--display), serif;
+  text-align: center;
+  padding: 1rem;
 }
 .body {
   padding: 1.3rem;
@@ -173,7 +175,12 @@ legend { font-weight: 700; font-size: .9rem; margin-bottom: .4rem; }
 }
 .pills input:checked + span { background: var(--choc); color: #fff; }
 .pills input:focus-visible + span { outline: 3px solid var(--berry); outline-offset: 2px; }
-.card .btn { margin-top: auto; }
+.price {
+  margin: auto 0 0;
+  font: 1.6rem var(--display), Georgia, serif;
+  color: var(--berry);
+}
+.card .btn { margin-top: 0; }
 
 /* ── Footer ── */
 footer {

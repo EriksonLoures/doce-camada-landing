@@ -28,7 +28,7 @@ export default function Home() {
 
         <section id="cardapio" className="menu">
           <h2>Cardápio</h2>
-          <p className="note">Tortas e bombons abertos: <strong>pequena</strong> serve 6 a 8 pessoas · <strong>média</strong> serve 12 a 15 pessoas. Biscoitos em saquinho ou caixinha de 100g. Escolha as opções e o pedido vai pronto para o WhatsApp.</p>
+          <p className="note">Tortas e bombons abertos: <strong>pequena</strong> serve 6 a 8 pessoas · <strong>média</strong> serve 10 a 15 pessoas. Biscoitos em saquinho ou caixinha de 100g. Escolha as opções e o pedido vai pronto para o WhatsApp.</p>
           <Menu />
         </section>
       </main>
