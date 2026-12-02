@@ -8,11 +8,11 @@
 @source "../../components/natal";
 
 @theme {
-  --color-pine-950: #03110b;
-  --color-pine-900: #071d13;
-  --color-pine-800: #0c2a1c;
-  --color-pine-700: #133d29;
-  --color-pine-600: #1c553a;
+  --color-wine-950: #2a050c;
+  --color-wine-900: #3b0812;
+  --color-wine-800: #530c1a;
+  --color-wine-700: #6e1224;
+  --color-wine-600: #8c182e;
   --color-gold-200: #f7e7bd;
   --color-gold-300: #f0d48f;
   --color-gold-400: #e3b864;
@@ -24,7 +24,7 @@
   --font-figtree: var(--body), system-ui, sans-serif;
 }
 
-.natal-page { background: var(--color-pine-950); color: var(--color-snow); }
+.natal-page { background: var(--color-wine-950); color: var(--color-snow); }
 .natal-page :focus-visible { outline: 2px solid var(--color-gold-300); outline-offset: 3px; }
 
 /* Brilho dos botões de pedido */

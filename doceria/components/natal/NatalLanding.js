@@ -27,7 +27,7 @@ function GoldButton({ href, children, external, className = "" }) {
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.97 }}
-      className={`cta-glow inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-6 py-3.5 font-figtree text-[15px] font-bold text-pine-950 no-underline shadow-[0_8px_24px_-10px_rgb(227_184_100/.7)] hover:from-gold-200 hover:to-gold-400 ${className}`}
+      className={`cta-glow inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-6 py-3.5 font-figtree text-[15px] font-bold text-wine-950 no-underline shadow-[0_8px_24px_-10px_rgb(227_184_100/.7)] hover:from-gold-200 hover:to-gold-400 ${className}`}
     >
       {children}
     </motion.a>
@@ -139,7 +139,7 @@ function ProductCard({ p, index, className = "" }) {
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-pine-950/80 via-pine-950/10 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-wine-950/80 via-wine-950/10 to-transparent" />
       </div>
 
       <div className="flex flex-1 flex-col gap-4 p-5 md:p-6">
@@ -165,7 +165,7 @@ function ProductCard({ p, index, className = "" }) {
                   return (
                     <label
                       key={c}
-                      className={`relative cursor-pointer rounded-full px-2 py-2 text-center font-figtree text-[13px] font-semibold leading-tight transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-300 ${on ? "text-pine-950" : "text-snow/75 hover:text-snow"}`}
+                      className={`relative cursor-pointer rounded-full px-2 py-2 text-center font-figtree text-[13px] font-semibold leading-tight transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-300 ${on ? "text-wine-950" : "text-snow/75 hover:text-snow"}`}
                     >
                       <input
                         type="radio"
@@ -218,11 +218,11 @@ export default function NatalLanding() {
   return (
     <div className="natal-page relative min-h-screen overflow-x-clip font-figtree">
       {/* fundo: brilhos verdes e dourados */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(60rem_40rem_at_80%_-10%,rgb(207_154_62/.18),transparent_60%),radial-gradient(50rem_40rem_at_0%_30%,rgb(28_85_58/.55),transparent_65%),radial-gradient(60rem_50rem_at_100%_100%,rgb(19_61_41/.7),transparent_60%)]" />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(60rem_40rem_at_80%_-10%,rgb(207_154_62/.18),transparent_60%),radial-gradient(50rem_40rem_at_0%_30%,rgb(178_26_52/.5),transparent_65%),radial-gradient(60rem_50rem_at_100%_100%,rgb(130_16_36/.75),transparent_60%)]" />
       <Snow />
 
       {/* topo */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-pine-950/60 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-wine-950/60 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
           <a href="#" className="flex items-center gap-2 whitespace-nowrap font-gloock text-[1.2rem] text-snow no-underline sm:text-[1.35rem]">
             {site.name}
@@ -293,7 +293,7 @@ export default function NatalLanding() {
                 alt="Taça Red Velvet com morangos"
                 className="aspect-[4/5] w-full rounded-[26px] object-cover"
               />
-              <div className="absolute -bottom-5 left-1/2 w-[78%] -translate-x-1/2 rounded-2xl border border-white/20 bg-pine-900/70 px-4 py-3 text-center backdrop-blur-xl">
+              <div className="absolute -bottom-5 left-1/2 w-[78%] -translate-x-1/2 rounded-2xl border border-white/20 bg-wine-900/70 px-4 py-3 text-center backdrop-blur-xl">
                 <p className="font-gloock text-lg text-snow">Taça Red Velvet</p>
                 <p className="font-figtree text-xs text-snow/65">Vermelha como o Natal pede</p>
               </div>
@@ -303,13 +303,13 @@ export default function NatalLanding() {
               <Ornament tone="gold" className="w-full" />
             </Float>
             <Float className="-left-4 bottom-10 w-28 sm:-left-10 sm:w-36" duration={4.8} delay={0.4} tilt={-6}>
-              <GiftBox className="w-full" />
+              <GiftBox body="#e9dcc6" dark="#b9a587" light="#fbf6ec" top="#fffdf7" className="w-full" />
             </Float>
             <Float className="-right-3 bottom-24 w-14 sm:-right-8 sm:w-16" duration={3.6} delay={1.1} tilt={14}>
               <CandyCane className="w-full" />
             </Float>
             <Float className="-left-2 top-10 w-14 sm:-left-8 sm:w-16" duration={5.2} delay={0.6} tilt={-10}>
-              <Ornament tone="green" className="w-full" />
+              <Ornament tone="snow" className="w-full" />
             </Float>
             <Float className="-top-12 left-1/3 w-12 sm:w-14" duration={3.8} delay={1.4}>
               <Star className="w-full" />
@@ -359,7 +359,7 @@ export default function NatalLanding() {
         {/* ── presentes ── */}
         <section id="presentes" className="relative mx-auto max-w-6xl scroll-mt-24 px-4 pb-20 md:px-6 md:pb-28">
           <Float className="-top-6 right-4 hidden w-20 md:block" duration={4.6} tilt={8}>
-            <GiftBox body="#1c553a" dark="#0a2418" light="#2f8a57" className="w-full" />
+            <GiftBox body="#e9dcc6" dark="#b9a587" light="#fbf6ec" top="#fffdf7" className="w-full" />
           </Float>
           <SectionHead
             eyebrow="Presentes"
@@ -393,7 +393,7 @@ export default function NatalLanding() {
 
         {/* ── chamada final ── */}
         <section className="mx-auto max-w-6xl px-4 pb-28 md:px-6">
-          <Reveal className="relative overflow-hidden rounded-[36px] border border-gold-300/25 bg-gradient-to-br from-pine-700/70 via-pine-800/60 to-pine-900/70 px-6 py-14 text-center shadow-[0_40px_100px_-40px_rgb(0_0_0/.9)] backdrop-blur-xl md:px-16 md:py-20">
+          <Reveal className="relative overflow-hidden rounded-[36px] border border-gold-300/25 bg-gradient-to-br from-wine-700/70 via-wine-800/60 to-wine-900/70 px-6 py-14 text-center shadow-[0_40px_100px_-40px_rgb(0_0_0/.9)] backdrop-blur-xl md:px-16 md:py-20">
             <div aria-hidden="true" className="absolute -top-24 left-1/2 h-56 w-[36rem] -translate-x-1/2 rounded-full bg-gold-400/20 blur-3xl" />
             <Float className="left-4 top-6 w-12 md:left-12 md:w-16" duration={4.4} tilt={-10}>
               <Ornament tone="red" className="w-full" />
@@ -433,7 +433,7 @@ export default function NatalLanding() {
       </footer>
 
       {/* barra fixa no celular */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-pine-950/75 p-3 backdrop-blur-xl md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-wine-950/75 p-3 backdrop-blur-xl md:hidden">
         <GoldButton href={hello} external className="w-full">
           <WhatsIcon /> Encomendar meu Natal
         </GoldButton>

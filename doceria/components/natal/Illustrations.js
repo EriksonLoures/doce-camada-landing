@@ -5,7 +5,7 @@ import { useId } from "react";
 
 const useUid = (name) => `${name}${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
-export function GiftBox({ body = "#c71f3a", dark = "#7d0f22", light = "#e8455d", className }) {
+export function GiftBox({ body = "#c71f3a", dark = "#7d0f22", light = "#e8455d", top = "#ff8a9a", className }) {
   const id = useUid("gift");
   return (
     <svg viewBox="0 0 160 170" className={className} aria-hidden="true">
@@ -19,7 +19,7 @@ export function GiftBox({ body = "#c71f3a", dark = "#7d0f22", light = "#e8455d",
           <stop offset="1" stopColor={dark} />
         </linearGradient>
         <linearGradient id={`${id}-top`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#ff8a9a" />
+          <stop offset="0" stopColor={top} />
           <stop offset="1" stopColor={light} />
         </linearGradient>
         <linearGradient id={`${id}-gold`} x1="0" y1="0" x2="1" y2="1">
@@ -60,7 +60,7 @@ export function Ornament({ tone = "gold", className }) {
   const tones = {
     gold: ["#fff6da", "#e8c171", "#b2802c", "#5e3d0c"],
     red: ["#ffd0d6", "#e0425b", "#a3132b", "#4c0612"],
-    green: ["#d8f5df", "#3f9a68", "#17583a", "#05251a"],
+    snow: ["#ffffff", "#f1ebe2", "#bfb3a3", "#6f6457"],
   };
   const [hi, mid, deep, edge] = tones[tone] || tones.gold;
   return (
@@ -108,7 +108,7 @@ export function CandyCane({ className }) {
       </defs>
       <path d={d} fill="none" stroke="#fbf6ec" strokeWidth="20" strokeLinecap="round" />
       <path d={d} fill="none" stroke="#d6213f" strokeWidth="20" strokeLinecap="butt" strokeDasharray="11 13" />
-      <path d={d} fill="none" stroke="#2f8a57" strokeWidth="4" strokeDasharray="3 21" strokeDashoffset="-14" opacity=".9" />
+      <path d={d} fill="none" stroke="#e3b864" strokeWidth="4" strokeDasharray="3 21" strokeDashoffset="-14" opacity=".9" />
       <path d={d} fill="none" stroke={`url(#${id}-shade)`} strokeWidth="20" strokeLinecap="round" />
       <path d="M64 186 L64 64 C64 42 42 36 34 50" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".6" />
     </svg>
