@@ -428,7 +428,7 @@ export default function NatalLanding() {
       <footer className="relative z-10 border-t border-white/10 px-4 pb-28 pt-8 text-center md:pb-10">
         <p className="font-figtree text-sm text-snow/55">
           {site.name} · doces por encomenda ·{" "}
-          <a href="/" className="text-gold-300 underline-offset-4 hover:underline">ver o cardápio completo</a>
+          <a href="/cardapio" className="text-gold-300 underline-offset-4 hover:underline">ver o cardápio completo</a>
         </p>
       </footer>
 
