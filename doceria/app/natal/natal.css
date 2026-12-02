@@ -5,6 +5,7 @@
 @import "tailwindcss/theme.css" layer(theme);
 @tailwind utilities source(none);
 @source "./";
+@source "../page.js";
 @source "../../components/natal";
 
 @theme {
