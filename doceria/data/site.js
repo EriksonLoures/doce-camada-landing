@@ -14,8 +14,8 @@ if (!site.whatsapp) {
 export const waLink = (text) =>
   `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
 
-const PEQUENA = "Pequena (serve 6 a 8 pessoas)";
-const MEDIA = "Média (serve 10 a 15 pessoas)";
+const PEQUENA = "6 a 8 pessoas";
+const MEDIA = "10 a 15 pessoas";
 
 const tamanho = {
   label: "Tamanho",
@@ -47,9 +47,16 @@ export const priceFor = (product, sel) => {
 export const formatPrice = (v) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+// Seções do cardápio, na ordem em que aparecem.
+export const categories = [
+  { id: "tortas", title: "Tortas e taças", note: "Dois tamanhos: 6 a 8 pessoas ou 10 a 15 pessoas." },
+  { id: "biscoitos", title: "Biscoitos amanteigados", note: "Em saquinho ou caixinha de 100g." },
+];
+
 export const products = [
   {
     id: "banoffee",
+    category: "tortas",
     name: "Torta Banoffee",
     image: "/images/banoffee.jpg",
     layers: [
@@ -67,6 +74,7 @@ export const products = [
   },
   {
     id: "morangoffe",
+    category: "tortas",
     name: "Torta Morangoffe",
     image: "/images/morangoffe.jpg",
     layers: [], // TODO: descrição das camadas
@@ -75,6 +83,7 @@ export const products = [
   },
   {
     id: "bombom-morango",
+    category: "tortas",
     name: "Bombom aberto de morango",
     image: "/images/bombom-morango.jpg",
     layers: [
@@ -88,6 +97,7 @@ export const products = [
   },
   {
     id: "bombom-uva",
+    category: "tortas",
     name: "Bombom aberto de uva",
     image: "/images/bombom-uva.jpg",
     layers: [
@@ -101,6 +111,7 @@ export const products = [
   },
   {
     id: "red-velvet",
+    category: "tortas",
     name: "Taça Red Velvet",
     image: "/images/red-velvet.jpg",
     layers: [
@@ -114,6 +125,7 @@ export const products = [
   },
   {
     id: "biscoito-tradicional",
+    category: "biscoitos",
     name: "Biscoito Amanteigado Tradicional",
     image: "/images/biscoito-tradicional.jpg",
     layers: ["Manteiga de qualidade", "Massa amanteigada artesanal", "Embalados em saquinho ou caixinha de 100g"],
@@ -126,6 +138,7 @@ export const products = [
   },
   {
     id: "biscoito-doce-de-leite",
+    category: "biscoitos",
     name: "Biscoito Amanteigado de Doce de Leite",
     image: "/images/biscoito-decorado.jpg",
     layers: ["Recheio de doce de leite", "Massa amanteigada artesanal", "Embalados em saquinho ou caixinha de 100g"],
