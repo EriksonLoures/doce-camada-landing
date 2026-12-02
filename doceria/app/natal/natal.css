@@ -1,0 +1,49 @@
+/* Tailwind da página de Natal.
+   Sem o preflight, para não mexer no resto do site. As utilities
+   ficam fora de @layer para vencer os estilos de app/globals.css
+   (h1, h2, a…), e só olham para os arquivos da página de Natal. */
+@import "tailwindcss/theme.css" layer(theme);
+@tailwind utilities source(none);
+@source "./";
+@source "../../components/natal";
+
+@theme {
+  --color-pine-950: #03110b;
+  --color-pine-900: #071d13;
+  --color-pine-800: #0c2a1c;
+  --color-pine-700: #133d29;
+  --color-pine-600: #1c553a;
+  --color-gold-200: #f7e7bd;
+  --color-gold-300: #f0d48f;
+  --color-gold-400: #e3b864;
+  --color-gold-500: #cf9a3e;
+  --color-gold-600: #a8772a;
+  --color-snow: #fbf6ec;
+  --color-berry: #c71f3a;
+  --font-gloock: var(--display), Georgia, serif;
+  --font-figtree: var(--body), system-ui, sans-serif;
+}
+
+.natal-page { background: var(--color-pine-950); color: var(--color-snow); }
+.natal-page :focus-visible { outline: 2px solid var(--color-gold-300); outline-offset: 3px; }
+
+/* Brilho dos botões de pedido */
+.cta-glow {
+  transition: box-shadow .35s ease, transform .35s ease, background-color .35s ease;
+}
+.cta-glow:hover, .cta-glow:focus-visible {
+  box-shadow: 0 0 0 1px rgb(240 212 143 / .7), 0 0 22px 2px rgb(227 184 100 / .55), 0 0 60px 6px rgb(227 184 100 / .25);
+}
+.cta-ghost:hover, .cta-ghost:focus-visible {
+  box-shadow: 0 0 0 1px rgb(247 231 189 / .8), 0 0 24px 2px rgb(247 231 189 / .3);
+}
+
+/* Texto dourado com reflexo */
+.gold-text {
+  background: linear-gradient(100deg, #f7e7bd 0%, #e3b864 35%, #fff4d6 50%, #cf9a3e 70%, #f0d48f 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-glow, .cta-ghost { transition: none; }
+}
