@@ -130,7 +130,7 @@ function ProductCard({ p, index, featured = false, className = "" }) {
       whileHover={{ y: -6 }}
       className={`group relative flex flex-col overflow-hidden rounded-[28px] border bg-white/[.06] shadow-[0_30px_60px_-30px_rgb(0_0_0/.8)] backdrop-blur-xl transition-[border-color] duration-300 hover:border-gold-300/60 ${featured ? "border-gold-300/40 ring-1 ring-gold-300/15" : "border-white/15"} ${className}`}
     >
-      <div className={`relative overflow-hidden ${featured ? "aspect-[5/4]" : "aspect-[4/3]"}`}>
+      <div className={`relative overflow-hidden aspect-[4/3]`}>
         {p.image && (
           <img
             src={p.image}
@@ -148,8 +148,8 @@ function ProductCard({ p, index, featured = false, className = "" }) {
         )}
       </div>
 
-      <div className={`flex flex-1 flex-col gap-4 ${featured ? "p-6 md:p-7" : "p-5 md:p-6"}`}>
-        <h3 className={`font-gloock leading-tight text-snow ${featured ? "text-[clamp(1.7rem,3vw,2.1rem)]" : "text-[1.55rem]"}`}>{p.name}</h3>
+      <div className={`flex flex-1 flex-col gap-4 p-5 md:p-6`}>
+        <h3 className={`font-gloock leading-tight text-snow text-[1.55rem]`}>{p.name}</h3>
 
         {p.layers.length > 0 && (
           <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="Camadas">
@@ -351,7 +351,7 @@ export default function NatalLanding() {
               title={favoritas.map((p) => p.name).join(" e ")}
               text="Os nossos doces em destaque. Escolha o tamanho e encomende a sua para a ceia."
             />
-            <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2 md:gap-8">
+            <div className="mx-auto grid max-w-3xl gap-6 sm:grid-cols-2">
               {favoritas.map((p, i) => (
                 <ProductCard key={p.id} p={p} index={i} featured />
               ))}

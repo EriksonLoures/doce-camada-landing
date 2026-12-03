@@ -396,10 +396,10 @@ legend {
 .buy .btn { padding: .75rem var(--space-md); }
 
 /* ── Favoritas: dois cards maiores, lado a lado ── */
-.cat-featured .grid { --cols: 2; max-width: 920px; margin-inline: auto; }
+.cat-featured .grid { --cols: 2; max-width: 720px; margin-inline: auto; }
 .card.featured { box-shadow: var(--shadow-hover); outline: 2px solid var(--berry-soft); }
-.card.featured .media { position: relative; aspect-ratio: 5/4; }
-.card.featured h4 { font-size: calc(var(--fs-card-title) * 1.2); }
+.card.featured .media { position: relative; }
+
 .badge {
   position: absolute;
   top: var(--space-sm);
