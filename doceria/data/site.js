@@ -142,8 +142,8 @@ export const products = [
     name: "Biscoito Amanteigado de Doce de Leite",
     image: "/images/biscoito-decorado.jpg",
     layers: ["Recheio de doce de leite", "Massa amanteigada artesanal", "Embalados em saquinho ou caixinha de 100g"],
-    // Preço ainda não definido: o card mostra "Preço sob consulta".
-    prices: [],
+    // Mesmo preço do biscoito tradicional.
+    prices: biscoito({ saquinho: 10, caixinha: 13, saquinhoDecorado: 13.5, caixinhaDecorado: 16.5 }),
     options: [
       { label: "Canela", choices: ["Sem canela", "Com canela"] },
       { label: "Decoração", choices: ["Sem decoração", "Com decoração"] },
