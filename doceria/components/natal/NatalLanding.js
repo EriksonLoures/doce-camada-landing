@@ -349,7 +349,7 @@ export default function NatalLanding() {
             <SectionHead
               eyebrow="Favoritas da casa"
               title={favoritas.map((p) => p.name).join(" e ")}
-              text="As nossas tortas em destaque. Escolha o tamanho e encomende a sua para a ceia."
+              text="Os nossos doces em destaque. Escolha o tamanho e encomende a sua para a ceia."
             />
             <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2 md:gap-8">
               {favoritas.map((p, i) => (

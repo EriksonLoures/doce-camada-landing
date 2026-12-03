@@ -15,7 +15,7 @@ export const natal = {
   favoritas,
 
   // Doces da seção "Mesa de Natal", na ordem.
-  destaques: ["red-velvet", "bombom-morango", "bombom-uva"],
+  destaques: ["banoffee", "morangoffe", "bombom-uva"],
 
   // Biscoitos da seção "Presentes".
   presentes: ["biscoito-tradicional", "biscoito-doce-de-leite"],
