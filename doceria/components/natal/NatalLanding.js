@@ -112,7 +112,7 @@ function useDaysToChristmas() {
 
 /* ───────── card de produto ───────── */
 
-function ProductCard({ p, index, className = "" }) {
+function ProductCard({ p, index, featured = false, className = "" }) {
   const [sel, setSel] = useState(() => Object.fromEntries(p.options.map((o) => [o.label, o.choices[0]])));
   const price = priceFor(p, sel);
   const msg =
@@ -128,9 +128,9 @@ function ProductCard({ p, index, className = "" }) {
       variants={fadeUp}
       transition={{ delay: (index % 3) * 0.08 }}
       whileHover={{ y: -6 }}
-      className={`group relative flex flex-col overflow-hidden rounded-[28px] border border-white/15 bg-white/[.06] shadow-[0_30px_60px_-30px_rgb(0_0_0/.8)] backdrop-blur-xl transition-[border-color] duration-300 hover:border-gold-300/40 ${className}`}
+      className={`group relative flex flex-col overflow-hidden rounded-[28px] border bg-white/[.06] shadow-[0_30px_60px_-30px_rgb(0_0_0/.8)] backdrop-blur-xl transition-[border-color] duration-300 hover:border-gold-300/60 ${featured ? "border-gold-300/40 ring-1 ring-gold-300/15" : "border-white/15"} ${className}`}
     >
-      <div className="relative aspect-[4/3] overflow-hidden">
+      <div className={`relative overflow-hidden ${featured ? "aspect-[5/4]" : "aspect-[4/3]"}`}>
         {p.image && (
           <img
             src={p.image}
@@ -140,10 +140,16 @@ function ProductCard({ p, index, className = "" }) {
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-pine-950/80 via-pine-950/10 to-transparent" />
+        {featured && (
+          <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-gold-200 to-gold-400 px-3 py-1.5 font-figtree text-[11px] font-bold uppercase tracking-[.16em] text-pine-950 shadow-[0_6px_18px_-6px_rgb(0_0_0/.6)]">
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true" fill="currentColor"><path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6Z" /></svg>
+            Favorita da casa
+          </span>
+        )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-4 p-5 md:p-6">
-        <h3 className="font-gloock text-[1.55rem] leading-tight text-snow">{p.name}</h3>
+      <div className={`flex flex-1 flex-col gap-4 ${featured ? "p-6 md:p-7" : "p-5 md:p-6"}`}>
+        <h3 className={`font-gloock leading-tight text-snow ${featured ? "text-[clamp(1.7rem,3vw,2.1rem)]" : "text-[1.55rem]"}`}>{p.name}</h3>
 
         {p.layers.length > 0 && (
           <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="Camadas">
@@ -211,9 +217,10 @@ function ProductCard({ p, index, className = "" }) {
 export default function NatalLanding() {
   const days = useDaysToChristmas();
   const hello = waLink(helloMsg);
+  const favoritas = byId(natal.favoritas);
   const destaques = byId(natal.destaques);
   const presentes = byId(natal.presentes);
-  const menor = Math.min(...destaques.map((p) => priceFor(p, { Tamanho: p.options[0].choices[0] })).filter((v) => v != null));
+  const menor = Math.min(...[...favoritas, ...destaques].map((p) => priceFor(p, { Tamanho: p.options[0].choices[0] })).filter((v) => v != null));
 
   return (
     <div className="natal-page relative min-h-screen overflow-x-clip font-figtree">
@@ -332,6 +339,25 @@ export default function NatalLanding() {
             ))}
           </Reveal>
         </section>
+
+        {/* ── favoritas: lado a lado ── */}
+        {favoritas.length > 0 && (
+          <section id="favoritas" className="relative mx-auto max-w-6xl scroll-mt-24 px-4 pt-20 md:px-6 md:pt-28">
+            <Float className="-top-2 left-2 hidden w-14 md:block" duration={4.6} tilt={-10}>
+              <Star className="w-full" />
+            </Float>
+            <SectionHead
+              eyebrow="Favoritas da casa"
+              title={favoritas.map((p) => p.name).join(" e ")}
+              text="As nossas tortas em destaque. Escolha o tamanho e encomende a sua para a ceia."
+            />
+            <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2 md:gap-8">
+              {favoritas.map((p, i) => (
+                <ProductCard key={p.id} p={p} index={i} featured />
+              ))}
+            </div>
+          </section>
+        )}
 
         {natal.promo && (
           <section className="mx-auto mt-10 max-w-6xl px-4 md:px-6">

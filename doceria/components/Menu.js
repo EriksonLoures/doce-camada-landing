@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { products, categories, waLink, priceFor, formatPrice } from "../data/site";
+import { products, categories, favoritas, waLink, priceFor, formatPrice } from "../data/site";
 
 function WhatsIcon() {
   return (
@@ -10,7 +10,7 @@ function WhatsIcon() {
   );
 }
 
-function Card({ p }) {
+function Card({ p, featured = false }) {
   const [sel, setSel] = useState(() =>
     Object.fromEntries(p.options.map((o) => [o.label, o.choices[0]]))
   );
@@ -21,8 +21,9 @@ function Card({ p }) {
     (price != null ? `\nValor: ${formatPrice(price)}` : "");
 
   return (
-    <article className="card">
+    <article className={featured ? "card featured" : "card"}>
       <div className="media">
+        {featured && <span className="badge">Favorita da casa</span>}
         {p.image ? (
           <img src={p.image} alt={p.name} loading="lazy" />
         ) : (
@@ -80,19 +81,37 @@ function Card({ p }) {
 }
 
 export default function Menu() {
-  return categories.map((cat) => (
-    <section key={cat.id} className="cat" aria-labelledby={`cat-${cat.id}`}>
-      <header className="cat-head">
-        <h3 id={`cat-${cat.id}`}>{cat.title}</h3>
-        <p>{cat.note}</p>
-      </header>
-      <div className="grid">
-        {products
-          .filter((p) => p.category === cat.id)
-          .map((p) => (
-            <Card key={p.id} p={p} />
-          ))}
-      </div>
-    </section>
-  ));
+  const destaques = favoritas.map((id) => products.find((p) => p.id === id)).filter(Boolean);
+  return (
+    <>
+      {destaques.length > 0 && (
+        <section className="cat cat-featured" aria-labelledby="cat-favoritas">
+          <header className="cat-head">
+            <h3 id="cat-favoritas">Favoritas da casa</h3>
+            <p>{destaques.map((p) => p.name).join(" e ")}</p>
+          </header>
+          <div className="grid">
+            {destaques.map((p) => (
+              <Card key={p.id} p={p} featured />
+            ))}
+          </div>
+        </section>
+      )}
+      {categories.map((cat) => (
+        <section key={cat.id} className="cat" aria-labelledby={`cat-${cat.id}`}>
+          <header className="cat-head">
+            <h3 id={`cat-${cat.id}`}>{cat.title}</h3>
+            <p>{cat.note}</p>
+          </header>
+          <div className="grid">
+            {products
+              .filter((p) => p.category === cat.id && !favoritas.includes(p.id))
+              .map((p) => (
+                <Card key={p.id} p={p} />
+              ))}
+          </div>
+        </section>
+      ))}
+    </>
+  );
 }
