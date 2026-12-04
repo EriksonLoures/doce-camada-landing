@@ -1,7 +1,8 @@
 // Edite aqui: nome, WhatsApp e cardápio.
 export const site = {
   name: "Doce Camada",
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || "",
+  // Só os dígitos (ex.: 5511999998888). O wa.me não abre a conversa com +, espaço, traço ou parênteses.
+  whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP || "").replace(/\D/g, ""),
   instagram: "",
 };
 
