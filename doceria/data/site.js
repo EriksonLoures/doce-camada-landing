@@ -114,7 +114,7 @@ export const products = [
   {
     id: "bombom-morango",
     category: "tortas",
-    name: "Bombom aberto de morango",
+    name: "Bombom Aberto de Morango",
     image: "/images/bombom-morango.jpg",
     layers: [
       "Morangos",
@@ -128,7 +128,7 @@ export const products = [
   {
     id: "bombom-uva",
     category: "tortas",
-    name: "Bombom aberto de uva",
+    name: "Bombom Aberto de Uva",
     image: "/images/bombom-uva.jpg",
     layers: [
       "Uvas",

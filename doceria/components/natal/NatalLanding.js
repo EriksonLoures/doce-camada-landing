@@ -89,7 +89,7 @@ function Reveal({ as = "div", className, children, delay = 0 }) {
 function SectionHead({ eyebrow, title, text }) {
   return (
     <Reveal className="mx-auto mb-10 max-w-2xl text-center md:mb-14">
-      <p className="mb-3 font-figtree text-xs font-bold uppercase tracking-[.22em] text-gold-400">{eyebrow}</p>
+      <p className="mb-3 font-figtree text-xs font-bold tracking-[.02em] text-gold-400">{eyebrow}</p>
       <h2 className="font-gloock text-[clamp(2rem,4.6vw,3.1rem)] leading-[1.08] text-snow">{title}</h2>
       {text && <p className="mt-4 font-figtree text-base leading-relaxed text-snow/70 md:text-lg">{text}</p>}
     </Reveal>
@@ -162,7 +162,7 @@ function ProductCard({ p, index, featured = false, className = "" }) {
         <div className="flex flex-col gap-3">
           {p.options.map((o) => (
             <fieldset key={o.label} className="m-0 border-0 p-0">
-              <legend className="mb-1.5 p-0 font-figtree text-[11px] font-bold uppercase tracking-[.16em] text-snow/55">{o.label}</legend>
+              <legend className="mb-1.5 p-0 font-figtree text-[11px] font-bold tracking-[.02em] text-snow/55">{o.label}</legend>
               <div className="grid gap-1 rounded-full bg-black/25 p-1" style={{ gridTemplateColumns: `repeat(${o.choices.length}, minmax(0, 1fr))` }}>
                 {o.choices.map((c) => {
                   const on = sel[o.label] === c;
@@ -195,7 +195,7 @@ function ProductCard({ p, index, featured = false, className = "" }) {
 
           {p.montagem && (
             <fieldset className="m-0 border-0 p-0">
-              <legend className="mb-1.5 p-0 font-figtree text-[11px] font-bold uppercase tracking-[.16em] text-snow/55">{p.montagem.label}</legend>
+              <legend className="mb-1.5 p-0 font-figtree text-[11px] font-bold tracking-[.02em] text-snow/55">{p.montagem.label}</legend>
               <div className="flex flex-wrap gap-1.5">
                 {p.montagem.choices.map((c) => {
                   const on = camadas.includes(c);
@@ -224,7 +224,7 @@ function ProductCard({ p, index, featured = false, className = "" }) {
 
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-white/10 pt-4">
           <div aria-live="polite">
-            <small className="block font-figtree text-[11px] font-bold uppercase tracking-[.16em] text-snow/55">Valor</small>
+            <small className="block font-figtree text-[11px] font-bold tracking-[.02em] text-snow/55">Valor</small>
             <strong className={`font-gloock font-normal ${price != null ? "gold-text text-[1.9rem]" : "text-[1.3rem] text-snow/80"}`}>
               {price != null ? formatPrice(price) : "Sob consulta"}
             </strong>
@@ -240,8 +240,60 @@ function ProductCard({ p, index, featured = false, className = "" }) {
 
 /* ───────── página ───────── */
 
+/* ───────── contagem regressiva das encomendas ───────── */
+
+const prazoMs = natal.prazoFim ? new Date(natal.prazoFim).getTime() : null;
+
+// Milissegundos até o fim das encomendas. null antes de montar (evita erro de hidratação).
+function useTimeLeft() {
+  const [left, setLeft] = useState(null);
+  useEffect(() => {
+    if (prazoMs == null) return;
+    const tick = () => setLeft(Math.max(0, prazoMs - Date.now()));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+  return left;
+}
+
+const pad = (n) => String(n).padStart(2, "0");
+
+function Countdown({ left, className = "" }) {
+  const t = left ?? 0;
+  const parts = [
+    [Math.floor(t / 86400000), "dias"],
+    [Math.floor(t / 3600000) % 24, "horas"],
+    [Math.floor(t / 60000) % 60, "min"],
+    [Math.floor(t / 1000) % 60, "seg"],
+  ];
+  return (
+    <div className={className}>
+      <p className="mb-3 flex items-center gap-2 font-figtree text-xs font-bold tracking-[.02em] text-gold-300">
+        <span className="relative flex h-2 w-2">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-berry opacity-75" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-berry" />
+        </span>
+        Encomendas até {natal.prazo}
+      </p>
+      <div className="flex gap-2 sm:gap-3" role="timer" aria-live="off" aria-label={`Faltam ${parts[0][0]} dias, ${parts[1][0]} horas e ${parts[2][0]} minutos para o fim das encomendas de Natal`}>
+        {parts.map(([v, label]) => (
+          <div key={label} className="min-w-[64px] rounded-2xl border border-gold-300/30 bg-white/[.07] px-3 py-2.5 text-center backdrop-blur-xl sm:min-w-[76px]">
+            <span className="gold-text block font-gloock text-[clamp(1.6rem,4.5vw,2.2rem)] leading-none tabular-nums">
+              {left == null ? "--" : pad(v)}
+            </span>
+            <span className="mt-1 block font-figtree text-[11px] font-bold tracking-[.02em] text-snow/60">{label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function NatalLanding() {
   const days = useDaysToChristmas();
+  const left = useTimeLeft();
+  const encerrado = left === 0;
   const hello = waLink(helloMsg);
   const favoritas = byId(natal.favoritas);
   const destaques = byId(natal.destaques);
@@ -259,7 +311,7 @@ export default function NatalLanding() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
           <a href="#" className="flex items-center gap-2 whitespace-nowrap font-gloock text-[1.2rem] text-snow no-underline sm:text-[1.35rem]">
             {site.name}
-            <span className="rounded-full border border-gold-300/40 px-2 py-0.5 font-figtree text-[10px] font-bold uppercase tracking-[.2em] text-gold-300">Natal</span>
+            <span className="rounded-full border border-gold-300/40 px-2 py-0.5 font-figtree text-[10px] font-bold tracking-[.02em] text-gold-300">Natal</span>
           </a>
           <nav className="flex items-center gap-2 md:gap-5">
             <a href="#ceia" className="hidden font-figtree text-sm font-semibold text-snow/80 no-underline hover:text-gold-300 sm:inline">Mesa de Natal</a>
@@ -287,16 +339,21 @@ export default function NatalLanding() {
             variants={{ show: { transition: { staggerChildren: 0.12 } } }}
             className="relative"
           >
-            <motion.p variants={fadeUp} className="mb-5 inline-flex items-center gap-2 rounded-full border border-gold-300/30 bg-white/[.06] px-3.5 py-1.5 font-figtree text-xs font-bold uppercase tracking-[.2em] text-gold-300 backdrop-blur-md">
+            <motion.p variants={fadeUp} className="mb-5 inline-flex items-center gap-2 rounded-full border border-gold-300/30 bg-white/[.06] px-3.5 py-1.5 font-figtree text-xs font-bold tracking-[.02em] text-gold-300 backdrop-blur-md">
               <span className="h-1.5 w-1.5 rounded-full bg-gold-300 shadow-[0_0_10px_2px_rgb(240_212_143/.8)]" />
-              Encomendas de Natal abertas
+              {encerrado ? "Encomendas de Natal encerradas" : "Encomendas de Natal abertas"}
             </motion.p>
             <motion.h1 variants={fadeUp} className="font-gloock text-[clamp(2.6rem,6.4vw,4.9rem)] leading-[1.02] text-snow">
               O doce da sua ceia, <span className="gold-text">em camadas.</span>
             </motion.h1>
             <motion.p variants={fadeUp} className="mt-6 max-w-xl font-figtree text-[clamp(1.02rem,2.1vw,1.2rem)] leading-relaxed text-snow/75">
-              Tortas, bombons abertos e taças para a mesa de Natal, e biscoitos amanteigados para presentear. Escolha o tamanho, veja o valor e peça pelo WhatsApp.
+              Tortas, bombons abertos e taças para a mesa de Natal; além de biscoitos amanteigados para presentear. Escolha o tamanho, veja o valor e peça pelo WhatsApp.
             </motion.p>
+            {prazoMs != null && !encerrado && (
+              <motion.div variants={fadeUp}>
+                <Countdown left={left} className="mt-8" />
+              </motion.div>
+            )}
             <motion.div variants={fadeUp} className="mt-9 flex flex-col gap-3 sm:flex-row">
               <GoldButton href="#ceia">Escolher meu doce de Natal</GoldButton>
               <GlassButton href={hello} external>
@@ -388,7 +445,7 @@ export default function NatalLanding() {
         {natal.promo && (
           <section className="mx-auto mt-10 max-w-6xl px-4 md:px-6">
             <Reveal className="rounded-[28px] border border-gold-300/40 bg-gradient-to-r from-gold-500/20 to-gold-300/10 p-6 text-center backdrop-blur-xl">
-              <p className="mb-1 font-figtree text-xs font-bold uppercase tracking-[.2em] text-gold-300">Especial de Natal</p>
+              <p className="mb-1 font-figtree text-xs font-bold tracking-[.02em] text-gold-300">Especial de Natal</p>
               <p className="font-gloock text-2xl text-snow">{natal.promo}</p>
             </Reveal>
           </section>
@@ -454,8 +511,11 @@ export default function NatalLanding() {
               <GiftBox className="w-full" />
             </Float>
 
-            {days != null && days > 0 && (
-              <p className="relative mb-4 font-figtree text-sm font-bold uppercase tracking-[.2em] text-gold-300">
+            {prazoMs != null && !encerrado && (
+              <Countdown left={left} className="relative mb-8 flex flex-col items-center" />
+            )}
+            {(prazoMs == null || encerrado) && days != null && days > 0 && (
+              <p className="relative mb-4 font-figtree text-sm font-bold tracking-[.02em] text-gold-300">
                 {days === 1 ? "Falta 1 dia para o Natal" : `Faltam ${days} dias para o Natal`}
               </p>
             )}
@@ -463,9 +523,11 @@ export default function NatalLanding() {
               Garanta a sobremesa da sua ceia <span className="gold-text">com antecedência.</span>
             </h2>
             <p className="relative mx-auto mt-5 max-w-xl font-figtree text-snow/70 md:text-lg">
-              {natal.prazo
-                ? `Encomendas de Natal até ${natal.prazo}. Tudo é feito por encomenda, então quanto antes, melhor.`
-                : "Tudo é feito por encomenda, então quanto antes você pedir, melhor."}
+              {encerrado
+                ? "As encomendas de Natal foram encerradas. Obrigado a todos que pediram! Fale com a gente no WhatsApp para outras datas."
+                : natal.prazo
+                  ? `Encomendas de Natal até ${natal.prazo}. Tudo é feito por encomenda. Então, o quanto antes você pedir, melhor!`
+                  : "Tudo é feito por encomenda. Então, o quanto antes você pedir, melhor!"}
             </p>
             <div className="relative mt-9 flex flex-col justify-center gap-3 sm:flex-row">
               <GoldButton href={hello} external>
@@ -478,9 +540,8 @@ export default function NatalLanding() {
       </main>
 
       <footer className="relative z-10 border-t border-white/10 px-4 pb-28 pt-8 text-center md:pb-10">
-        <p className="font-figtree text-sm text-snow/55">
-          {site.name} · doces por encomenda ·{" "}
-          <a href="/cardapio" className="text-gold-300 underline-offset-4 hover:underline">ver o cardápio completo</a>
+        <p className="font-figtree text-sm text-snow/55" suppressHydrationWarning>
+          © {new Date().getFullYear()} {site.name}. Todos os direitos reservados.
         </p>
       </footer>
 

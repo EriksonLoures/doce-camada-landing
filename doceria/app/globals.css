@@ -59,8 +59,8 @@
   --fw-bold: 700;
   --lh-tight: 1.1;
   --lh-body: 1.55;
-  --tracking-label: .08em;
-  --tracking-eyebrow: .12em;
+  --tracking-label: .01em;
+  --tracking-eyebrow: .02em;
 
   /* Espaçamentos */
   --space-3xs: .3rem;
@@ -186,7 +186,6 @@ img { max-width: 100%; display: block; }
   font-size: var(--fs-eyebrow);
   font-weight: var(--fw-bold);
   letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
   color: var(--berry);
   margin-bottom: var(--space-sm);
 }
@@ -338,7 +337,6 @@ legend {
   font-size: var(--fs-label);
   font-weight: var(--fw-bold);
   letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
   color: var(--muted);
 }
 .seg {
@@ -415,7 +413,6 @@ legend {
   font-size: var(--fs-label-sm);
   font-weight: var(--fw-bold);
   letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
   color: var(--muted);
 }
 .price strong {
