@@ -89,25 +89,46 @@ export const detalhesItem = (product, sel, extras) => {
   return partes.filter(Boolean).join(" · ");
 };
 
-// Mensagem única do carrinho para o WhatsApp, com todos os itens e o total.
-export const pedidoCarrinho = (intro, itens) => {
-  const linhas = [`${intro}:`, ""];
+// Mensagem única do carrinho para o WhatsApp, fácil de ler para quem recebe.
+// No WhatsApp, *texto* fica em negrito.
+export const pedidoCarrinho = (itens, { natal = false } = {}) => {
+  const linhas = [
+    natal ? "Olá, Doce Camada! 🎄" : "Olá, Doce Camada!",
+    natal ? "Gostaria de fazer esta encomenda de Natal:" : "Gostaria de fazer esta encomenda:",
+    "",
+  ];
   let total = 0;
   let sobConsulta = false;
+  let qtdTotal = 0;
   itens.forEach((it, n) => {
     const p = products.find((x) => x.id === it.id);
-    const det = p ? detalhesItem(p, it.sel, it.extras) : "";
-    linhas.push(`${n + 1}. ${it.qtd}x ${it.name}`);
-    if (det) linhas.push(`   ${det}`);
+    linhas.push(`*${n + 1}. ${it.name}*`);
+    if (p) {
+      p.options.filter((o) => !o.livre).forEach((o) => {
+        if (it.sel[o.label]) linhas.push(`• ${o.label}: ${it.sel[o.label]}`);
+      });
+      gruposLivres(p).forEach((g) => {
+        const esc = (it.extras && it.extras[g.key]) || [];
+        if (esc.length) linhas.push(`• ${g.msg}: ${esc.join(", ")}`);
+      });
+    }
+    linhas.push(`• Quantidade: ${it.qtd}`);
     if (it.price != null) {
-      linhas.push(`   ${it.qtd > 1 ? `${it.qtd} × ${formatPrice(it.price)} = ` : ""}${formatPrice(it.price * it.qtd)}`);
-      total += it.price * it.qtd;
+      const sub = it.price * it.qtd;
+      linhas.push(`• Valor: ${it.qtd > 1 ? `${it.qtd} × ${formatPrice(it.price)} = ` : ""}*${formatPrice(sub)}*`);
+      total += sub;
     } else {
-      linhas.push("   Valor sob consulta");
+      linhas.push("• Valor: sob consulta");
       sobConsulta = true;
     }
+    qtdTotal += it.qtd;
+    linhas.push("");
   });
-  linhas.push("", `Total: ${formatPrice(total)}${sobConsulta ? " (mais itens sob consulta)" : ""}`);
+  linhas.push("━━━━━━━━━━━━");
+  linhas.push(`*Total do pedido: ${formatPrice(total)}*`);
+  linhas.push(`${qtdTotal} ${qtdTotal === 1 ? "item" : "itens"}${sobConsulta ? ", com itens sob consulta" : ""}`);
+  linhas.push("");
+  linhas.push("Podem me confirmar a disponibilidade e a data de retirada? Obrigado!");
   return linhas.join("\n");
 };
 

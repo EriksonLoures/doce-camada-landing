@@ -32,7 +32,7 @@ export default function CartDrawer({ open, onClose }) {
     };
   }, [open, onClose]);
 
-  const msg = pedidoCarrinho("Olá! Quero encomendar para o Natal", items);
+  const msg = pedidoCarrinho(items, { natal: true });
 
   return (
     <AnimatePresence>

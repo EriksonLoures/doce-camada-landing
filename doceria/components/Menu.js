@@ -151,7 +151,7 @@ function Cart() {
     };
   }, [open]);
 
-  const msg = pedidoCarrinho("Olá! Quero encomendar", items);
+  const msg = pedidoCarrinho(items);
 
   return (
     <>
