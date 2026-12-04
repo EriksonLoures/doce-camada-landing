@@ -1,6 +1,17 @@
 "use client";
-import { useState } from "react";
-import { products, categories, favoritas, waLink, priceFor, formatPrice, pedidoTexto, gruposLivres, alternar, limitarQtd, QTD_MAX } from "../data/site";
+import { useEffect, useState } from "react";
+import { products, categories, favoritas, waLink, priceFor, formatPrice, gruposLivres, alternar, limitarQtd, QTD_MAX, detalhesItem, pedidoCarrinho } from "../data/site";
+import { useCart } from "./cart/useCart";
+
+function CartIcon({ size = 18 }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" />
+      <circle cx="10" cy="20" r="1.3" />
+      <circle cx="17" cy="20" r="1.3" />
+    </svg>
+  );
+}
 
 function WhatsIcon() {
   return (
@@ -19,7 +30,18 @@ function Card({ p, featured = false }) {
   const [qtd, setQtd] = useState(1);
   const price = priceFor(p, sel);
   const total = price != null ? price * qtd : null;
-  const msg = pedidoTexto("Olá! Quero encomendar", p, sel, extras, price, qtd);
+  const { add } = useCart();
+  const [added, setAdded] = useState(false);
+  useEffect(() => {
+    if (!added) return;
+    const t = setTimeout(() => setAdded(false), 1800);
+    return () => clearTimeout(t);
+  }, [added]);
+  const adicionar = () => {
+    add(p, sel, extras, price, qtd);
+    setQtd(1);
+    setAdded(true);
+  };
 
   return (
     <article className={featured ? "card featured" : "card"}>
@@ -105,12 +127,107 @@ function Card({ p, featured = false }) {
             {total != null ? formatPrice(total) : "Sob consulta"}
           </strong>
         </div>
-        <a className="btn" href={waLink(msg)} target="_blank" rel="noopener noreferrer">
-          <WhatsIcon />
-          Pedir
-        </a>
+        <button type="button" className="btn" onClick={adicionar}>
+          {added ? "✓ Adicionado" : <><CartIcon /> Adicionar</>}
+        </button>
       </div>
     </article>
+  );
+}
+
+function Cart() {
+  const { items, count, total, temSobConsulta, setQtd, remove, clear } = useCart();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
+  const msg = pedidoCarrinho("Olá! Quero encomendar", items);
+
+  return (
+    <>
+      <button
+        type="button"
+        className="cart-fab"
+        onClick={() => setOpen(true)}
+        aria-label={`Abrir carrinho, ${count} ${count === 1 ? "item" : "itens"}`}
+      >
+        <CartIcon size={20} />
+        <span>{count > 0 ? `Carrinho · ${formatPrice(total)}` : "Carrinho"}</span>
+        {count > 0 && <b className="cart-count">{count}</b>}
+      </button>
+
+      {open && (
+        <div className="cart-layer" role="dialog" aria-modal="true" aria-label="Seu carrinho">
+          <div className="cart-backdrop" onClick={() => setOpen(false)} />
+          <aside className="cart-panel">
+            <div className="cart-head">
+              <h2><CartIcon size={22} /> Seu carrinho</h2>
+              <button type="button" className="cart-close" onClick={() => setOpen(false)} aria-label="Fechar carrinho">×</button>
+            </div>
+
+            {items.length === 0 ? (
+              <div className="cart-empty">
+                <p><strong>Seu carrinho está vazio</strong></p>
+                <p>Escolha os doces, a quantidade e toque em Adicionar.</p>
+                <button type="button" className="btn ghost" onClick={() => setOpen(false)}>Ver o cardápio</button>
+              </div>
+            ) : (
+              <>
+                <ul className="cart-list">
+                  {items.map((it) => {
+                    const p = products.find((x) => x.id === it.id);
+                    const det = p ? detalhesItem(p, it.sel, it.extras) : "";
+                    return (
+                      <li key={it.key}>
+                        {it.image && <img src={it.image} alt="" />}
+                        <div className="cart-item">
+                          <div className="cart-row">
+                            <strong className="cart-name">{it.name}</strong>
+                            <button type="button" className="cart-remove" onClick={() => remove(it.key)}>Remover</button>
+                          </div>
+                          {det && <small>{det}</small>}
+                          <div className="cart-row">
+                            <div className="qty qty-sm">
+                              <button type="button" aria-label={`Diminuir quantidade de ${it.name}`} disabled={it.qtd <= 1} onClick={() => setQtd(it.key, it.qtd - 1)}>−</button>
+                              <output>{it.qtd}</output>
+                              <button type="button" aria-label={`Aumentar quantidade de ${it.name}`} disabled={it.qtd >= QTD_MAX} onClick={() => setQtd(it.key, it.qtd + 1)}>+</button>
+                            </div>
+                            <strong className="cart-price">{it.price != null ? formatPrice(it.price * it.qtd) : "Sob consulta"}</strong>
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="cart-foot">
+                  <div className="cart-row">
+                    <div className="price">
+                      <small>Total ({count} {count === 1 ? "item" : "itens"})</small>
+                      {temSobConsulta && <small>Mais itens sob consulta</small>}
+                    </div>
+                    <div className="price"><strong>{formatPrice(total)}</strong></div>
+                  </div>
+                  <a className="btn" href={waLink(msg)} target="_blank" rel="noopener noreferrer">
+                    <WhatsIcon /> Enviar pedido pelo WhatsApp
+                  </a>
+                  <button type="button" className="cart-clear" onClick={clear}>Esvaziar carrinho</button>
+                </div>
+              </>
+            )}
+          </aside>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -118,6 +235,7 @@ export default function Menu() {
   const destaques = favoritas.map((id) => products.find((p) => p.id === id)).filter(Boolean);
   return (
     <>
+      <Cart />
       {destaques.length > 0 && (
         <section className="cat cat-featured" aria-labelledby="cat-favoritas">
           <header className="cat-head">

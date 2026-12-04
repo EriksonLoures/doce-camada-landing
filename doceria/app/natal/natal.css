@@ -48,3 +48,6 @@
 @media (prefers-reduced-motion: reduce) {
   .cta-glow, .cta-ghost { transition: none; }
 }
+
+/* Botões sem o estilo padrão do navegador (não há preflight do Tailwind aqui). */
+:where(.natal-page) button { border: 0; background: none; cursor: pointer; padding: 0; color: inherit; font-family: inherit; }

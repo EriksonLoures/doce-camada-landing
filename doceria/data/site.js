@@ -84,6 +84,38 @@ export const pedidoTexto = (intro, product, sel, extras, price, qtd = 1) => {
   return linhas.join("\n");
 };
 
+// Detalhes de um item (tamanho, embalagem, adicionais) numa linha curta.
+export const detalhesItem = (product, sel, extras) => {
+  const partes = product.options.filter((o) => !o.livre).map((o) => sel[o.label]);
+  gruposLivres(product).forEach((g) => {
+    const itens = (extras && extras[g.key]) || [];
+    if (itens.length) partes.push(`${g.msg}: ${itens.join(", ")}`);
+  });
+  return partes.filter(Boolean).join(" · ");
+};
+
+// Mensagem única do carrinho para o WhatsApp, com todos os itens e o total.
+export const pedidoCarrinho = (intro, itens) => {
+  const linhas = [`${intro}:`, ""];
+  let total = 0;
+  let sobConsulta = false;
+  itens.forEach((it, n) => {
+    const p = products.find((x) => x.id === it.id);
+    const det = p ? detalhesItem(p, it.sel, it.extras) : "";
+    linhas.push(`${n + 1}. ${it.qtd}x ${it.name}`);
+    if (det) linhas.push(`   ${det}`);
+    if (it.price != null) {
+      linhas.push(`   ${it.qtd > 1 ? `${it.qtd} × ${formatPrice(it.price)} = ` : ""}${formatPrice(it.price * it.qtd)}`);
+      total += it.price * it.qtd;
+    } else {
+      linhas.push("   Valor sob consulta");
+      sobConsulta = true;
+    }
+  });
+  linhas.push("", `Total: ${formatPrice(total)}${sobConsulta ? " (mais itens sob consulta)" : ""}`);
+  return linhas.join("\n");
+};
+
 export const formatPrice = (v) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 

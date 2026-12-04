@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { site, products, waLink, priceFor, formatPrice, pedidoTexto, gruposLivres, alternar, limitarQtd, QTD_MAX } from "../../data/site";
+import { site, products, waLink, priceFor, formatPrice, gruposLivres, alternar, limitarQtd, QTD_MAX } from "../../data/site";
 import { natal } from "../../data/natal";
 import Snow from "./Snow";
+import CartDrawer, { CartIcon } from "./CartDrawer";
+import { useCart } from "../cart/useCart";
 import { GiftBox, Ornament, CandyCane, Star } from "./Illustrations";
 
 const byId = (ids) => ids.map((id) => products.find((p) => p.id === id)).filter(Boolean);
@@ -121,7 +123,18 @@ function ProductCard({ p, index, featured = false, className = "" }) {
   const [qtd, setQtd] = useState(1);
   const price = priceFor(p, sel);
   const total = price != null ? price * qtd : null;
-  const msg = pedidoTexto("Olá! Quero encomendar para o Natal", p, sel, extras, price, qtd);
+  const { add } = useCart();
+  const [added, setAdded] = useState(false);
+  useEffect(() => {
+    if (!added) return;
+    const t = setTimeout(() => setAdded(false), 1800);
+    return () => clearTimeout(t);
+  }, [added]);
+  const adicionar = () => {
+    add(p, sel, extras, price, qtd);
+    setQtd(1);
+    setAdded(true);
+  };
 
   return (
     <motion.article
@@ -248,9 +261,15 @@ function ProductCard({ p, index, featured = false, className = "" }) {
               {total != null ? formatPrice(total) : "Sob consulta"}
             </strong>
           </div>
-          <GoldButton href={waLink(msg)} external className="px-5 py-3 text-[14px]">
-            <WhatsIcon /> Encomendar
-          </GoldButton>
+          <motion.button
+            type="button"
+            onClick={adicionar}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.97 }}
+            className="cta-glow inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-5 py-3 font-figtree text-[14px] font-bold text-pine-950 shadow-[0_8px_24px_-10px_rgb(227_184_100/.7)] hover:from-gold-200 hover:to-gold-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
+          >
+            {added ? <>✓ Adicionado</> : <><CartIcon /> Adicionar</>}
+          </motion.button>
         </div>
       </div>
     </motion.article>
@@ -314,6 +333,8 @@ export default function NatalLanding() {
   const left = useTimeLeft();
   const encerrado = left === 0;
   const hello = waLink(helloMsg);
+  const cart = useCart();
+  const [cartOpen, setCartOpen] = useState(false);
   const favoritas = byId(natal.favoritas);
   const destaques = byId(natal.destaques);
   const presentes = byId(natal.presentes);
@@ -335,9 +356,22 @@ export default function NatalLanding() {
           <nav className="flex items-center gap-2 md:gap-5">
             <a href="#ceia" className="hidden font-figtree text-sm font-semibold text-snow/80 no-underline hover:text-gold-300 sm:inline">Mesa de Natal</a>
             <a href="#presentes" className="hidden font-figtree text-sm font-semibold text-snow/80 no-underline hover:text-gold-300 sm:inline">Presentes</a>
-            <GoldButton href={hello} external className="px-4 py-2 text-[13px]">
+            <a href={hello} target="_blank" rel="noopener noreferrer" className="hidden items-center gap-1.5 font-figtree text-sm font-semibold text-snow/80 no-underline hover:text-gold-300 sm:inline-flex">
               <WhatsIcon className="h-4 w-4" /> WhatsApp
-            </GoldButton>
+            </a>
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              aria-label={`Abrir carrinho, ${cart.count} ${cart.count === 1 ? "item" : "itens"}`}
+              className="cta-glow relative inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-4 py-2 font-figtree text-[13px] font-bold text-pine-950 hover:from-gold-200 hover:to-gold-400"
+            >
+              <CartIcon className="h-4 w-4" /> Carrinho
+              {cart.count > 0 && (
+                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-berry px-1 font-figtree text-[11px] font-bold text-snow">
+                  {cart.count}
+                </span>
+              )}
+            </button>
           </nav>
         </div>
       </header>
@@ -475,7 +509,7 @@ export default function NatalLanding() {
           <SectionHead
             eyebrow="Mesa de Natal"
             title="Para servir na ceia"
-            text="Escolha o tamanho e toque em Encomendar: o pedido vai pronto, com o valor, para o nosso WhatsApp."
+            text="Escolha o tamanho e a quantidade e toque em Adicionar. No carrinho, envie todos os doces de uma vez pelo nosso WhatsApp."
           />
           <div className="flex flex-wrap justify-center gap-6">
             {destaques.map((p, i) => (
@@ -507,7 +541,7 @@ export default function NatalLanding() {
           <div className="grid gap-4 md:grid-cols-3">
             {[
               ["1", "Escolha o doce", "Veja as camadas, o tamanho e o valor de cada um."],
-              ["2", "Toque em Encomendar", "A mensagem abre no WhatsApp com tudo preenchido."],
+              ["2", "Monte o seu carrinho", "Adicione quantos doces quiser e envie o pedido pelo WhatsApp."],
               ["3", "Combine a retirada", "Acertamos com você o dia e o horário."],
             ].map(([n, t, s], i) => (
               <Reveal key={n} delay={i * 0.08} className="rounded-[24px] border border-white/12 bg-white/[.05] p-6 backdrop-blur-xl">
@@ -566,10 +600,22 @@ export default function NatalLanding() {
 
       {/* barra fixa no celular */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-pine-950/75 p-3 backdrop-blur-xl md:hidden">
-        <GoldButton href={hello} external className="w-full">
-          <WhatsIcon /> Encomendar meu doce para o Natal
-        </GoldButton>
+        {cart.count > 0 ? (
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className="cta-glow flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-6 py-3.5 font-figtree text-[15px] font-bold text-pine-950"
+          >
+            <CartIcon /> Ver carrinho ({cart.count}) · {formatPrice(cart.total)}
+          </button>
+        ) : (
+          <GoldButton href={hello} external className="w-full">
+            <WhatsIcon /> Encomendar meu doce para o Natal
+          </GoldButton>
+        )}
       </div>
+
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
     </div>
   );
 }
