@@ -40,7 +40,7 @@ export default function Home() {
         <section id="cardapio" className="menu">
           <div className="menu-head">
             <h2>Cardápio</h2>
-            <p>Escolha as opções de cada doce e toque em <strong>Pedir</strong>: o pedido vai pronto para o WhatsApp.</p>
+            <p>Escolha as opções e a quantidade de cada doce e toque em <strong>Adicionar</strong>. No carrinho, envie todos os doces de uma vez pelo WhatsApp.</p>
           </div>
           <Menu />
         </section>

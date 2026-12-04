@@ -1,15 +1,10 @@
 // Edite aqui: nome, WhatsApp e cardápio.
 export const site = {
   name: "Doce Camada",
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || "",
+  // WhatsApp da loja: (31) 99251-6864, com DDI 55, só dígitos.
+  whatsapp: "5531992516864",
   instagram: "",
 };
-
-if (!site.whatsapp) {
-  console.warn(
-    "[Doce Camada] NEXT_PUBLIC_WHATSAPP não definido. Configure o número em .env.local (local) ou nas variáveis de ambiente da hospedagem."
-  );
-}
 
 export const waLink = (text) =>
   `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
@@ -63,7 +58,11 @@ export const alternar = (grupo, atuais, c) => {
 };
 
 // Texto do pedido para o WhatsApp: opções escolhidas, adicionais e valor.
-export const pedidoTexto = (intro, product, sel, extras, price) => {
+// Quantidade escolhida no card: de 1 a QTD_MAX.
+export const QTD_MAX = 20;
+export const limitarQtd = (n) => Math.min(QTD_MAX, Math.max(1, n));
+
+export const pedidoTexto = (intro, product, sel, extras, price, qtd = 1) => {
   const linhas = [`${intro}: ${product.name}`];
   product.options
     .filter((o) => !o.livre)
@@ -72,7 +71,64 @@ export const pedidoTexto = (intro, product, sel, extras, price) => {
     const itens = extras[g.key] || [];
     linhas.push(`${g.msg}: ${itens.length ? itens.join(", ") : g.unica ? "não escolhido" : "nenhuma escolhida"}`);
   });
-  if (price != null) linhas.push(`Valor: ${formatPrice(price)}`);
+  linhas.push(`Quantidade: ${qtd}`);
+  if (price != null) {
+    if (qtd > 1) linhas.push(`Valor unitário: ${formatPrice(price)}`);
+    linhas.push(`Total: ${formatPrice(price * qtd)}`);
+  }
+  return linhas.join("\n");
+};
+
+// Detalhes de um item (tamanho, embalagem, adicionais) numa linha curta.
+export const detalhesItem = (product, sel, extras) => {
+  const partes = product.options.filter((o) => !o.livre).map((o) => sel[o.label]);
+  gruposLivres(product).forEach((g) => {
+    const itens = (extras && extras[g.key]) || [];
+    if (itens.length) partes.push(`${g.msg}: ${itens.join(", ")}`);
+  });
+  return partes.filter(Boolean).join(" · ");
+};
+
+// Mensagem única do carrinho para o WhatsApp, fácil de ler para quem recebe.
+// No WhatsApp, *texto* fica em negrito.
+export const pedidoCarrinho = (itens, { natal = false } = {}) => {
+  const linhas = [
+    natal ? "Olá, Doce Camada! 🎄" : "Olá, Doce Camada!",
+    natal ? "Gostaria de fazer esta encomenda de Natal:" : "Gostaria de fazer esta encomenda:",
+    "",
+  ];
+  let total = 0;
+  let sobConsulta = false;
+  let qtdTotal = 0;
+  itens.forEach((it, n) => {
+    const p = products.find((x) => x.id === it.id);
+    linhas.push(`*${n + 1}. ${it.name}*`);
+    if (p) {
+      p.options.filter((o) => !o.livre).forEach((o) => {
+        if (it.sel[o.label]) linhas.push(`• ${o.label}: ${it.sel[o.label]}`);
+      });
+      gruposLivres(p).forEach((g) => {
+        const esc = (it.extras && it.extras[g.key]) || [];
+        if (esc.length) linhas.push(`• ${g.msg}: ${esc.join(", ")}`);
+      });
+    }
+    linhas.push(`• Quantidade: ${it.qtd}`);
+    if (it.price != null) {
+      const sub = it.price * it.qtd;
+      linhas.push(`• Valor: ${it.qtd > 1 ? `${it.qtd} × ${formatPrice(it.price)} = ` : ""}*${formatPrice(sub)}*`);
+      total += sub;
+    } else {
+      linhas.push("• Valor: sob consulta");
+      sobConsulta = true;
+    }
+    qtdTotal += it.qtd;
+    linhas.push("");
+  });
+  linhas.push("━━━━━━━━━━━━");
+  linhas.push(`*Total do pedido: ${formatPrice(total)}*`);
+  linhas.push(`${qtdTotal} ${qtdTotal === 1 ? "item" : "itens"}${sobConsulta ? ", com itens sob consulta" : ""}`);
+  linhas.push("");
+  linhas.push("Podem me confirmar a disponibilidade e a data de retirada? Obrigado!");
   return linhas.join("\n");
 };
 
