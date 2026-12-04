@@ -63,7 +63,11 @@ export const alternar = (grupo, atuais, c) => {
 };
 
 // Texto do pedido para o WhatsApp: opções escolhidas, adicionais e valor.
-export const pedidoTexto = (intro, product, sel, extras, price) => {
+// Quantidade escolhida no card: de 1 a QTD_MAX.
+export const QTD_MAX = 20;
+export const limitarQtd = (n) => Math.min(QTD_MAX, Math.max(1, n));
+
+export const pedidoTexto = (intro, product, sel, extras, price, qtd = 1) => {
   const linhas = [`${intro}: ${product.name}`];
   product.options
     .filter((o) => !o.livre)
@@ -72,7 +76,11 @@ export const pedidoTexto = (intro, product, sel, extras, price) => {
     const itens = extras[g.key] || [];
     linhas.push(`${g.msg}: ${itens.length ? itens.join(", ") : g.unica ? "não escolhido" : "nenhuma escolhida"}`);
   });
-  if (price != null) linhas.push(`Valor: ${formatPrice(price)}`);
+  linhas.push(`Quantidade: ${qtd}`);
+  if (price != null) {
+    if (qtd > 1) linhas.push(`Valor unitário: ${formatPrice(price)}`);
+    linhas.push(`Total: ${formatPrice(price * qtd)}`);
+  }
   return linhas.join("\n");
 };
 

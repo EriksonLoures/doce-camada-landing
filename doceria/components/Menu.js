@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { products, categories, favoritas, waLink, priceFor, formatPrice, pedidoTexto, gruposLivres, alternar } from "../data/site";
+import { products, categories, favoritas, waLink, priceFor, formatPrice, pedidoTexto, gruposLivres, alternar, limitarQtd, QTD_MAX } from "../data/site";
 
 function WhatsIcon() {
   return (
@@ -16,8 +16,10 @@ function Card({ p, featured = false }) {
   );
   const grupos = gruposLivres(p);
   const [extras, setExtras] = useState({});
+  const [qtd, setQtd] = useState(1);
   const price = priceFor(p, sel);
-  const msg = pedidoTexto("Olá! Quero encomendar", p, sel, extras, price);
+  const total = price != null ? price * qtd : null;
+  const msg = pedidoTexto("Olá! Quero encomendar", p, sel, extras, price, qtd);
 
   return (
     <article className={featured ? "card featured" : "card"}>
@@ -84,14 +86,23 @@ function Card({ p, featured = false }) {
               </fieldset>
             );
           })}
+
+          <fieldset>
+            <legend>Quantidade</legend>
+            <div className="qty">
+              <button type="button" aria-label={`Diminuir quantidade de ${p.name}`} disabled={qtd <= 1} onClick={() => setQtd(limitarQtd(qtd - 1))}>−</button>
+              <output aria-live="polite">{qtd}</output>
+              <button type="button" aria-label={`Aumentar quantidade de ${p.name}`} disabled={qtd >= QTD_MAX} onClick={() => setQtd(limitarQtd(qtd + 1))}>+</button>
+            </div>
+          </fieldset>
         </div>
       </div>
 
       <div className="buy">
         <div className="price" aria-live="polite">
-          <small>Valor</small>
+          <small>{qtd > 1 && price != null ? `Total (${qtd} × ${formatPrice(price)})` : "Valor"}</small>
           <strong className={price == null ? "ask" : undefined}>
-            {price != null ? formatPrice(price) : "Sob consulta"}
+            {total != null ? formatPrice(total) : "Sob consulta"}
           </strong>
         </div>
         <a className="btn" href={waLink(msg)} target="_blank" rel="noopener noreferrer">

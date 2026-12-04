@@ -397,6 +397,35 @@ legend {
 .pick input:checked + span::before { content: "✓"; }
 .pick input:focus-visible + span { outline: var(--focus-ring); outline-offset: 1px; }
 
+/* Quantidade: − 1 + */
+.qty {
+  display: inline-grid;
+  grid-template-columns: 2.4rem 2.6rem 2.4rem;
+  align-items: center;
+  padding: .25rem;
+  border-radius: var(--radius-pill);
+  background: var(--seg-bg);
+}
+.qty button {
+  height: 2.2rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--berry);
+  font: var(--fw-bold) 1.15rem/1 var(--font-body);
+  cursor: pointer;
+  box-shadow: var(--shadow-chip);
+}
+.qty button:hover:not(:disabled) { background: var(--berry-soft); }
+.qty button:disabled { color: var(--muted); opacity: .45; cursor: default; box-shadow: none; }
+.qty button:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }
+.qty output {
+  text-align: center;
+  font-weight: var(--fw-bold);
+  color: var(--choc);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Rodapé do card: preço e botão na mesma linha */
 .buy {
   display: flex;

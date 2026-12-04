@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { site, products, waLink, priceFor, formatPrice, pedidoTexto, gruposLivres, alternar } from "../../data/site";
+import { site, products, waLink, priceFor, formatPrice, pedidoTexto, gruposLivres, alternar, limitarQtd, QTD_MAX } from "../../data/site";
 import { natal } from "../../data/natal";
 import Snow from "./Snow";
 import { GiftBox, Ornament, CandyCane, Star } from "./Illustrations";
@@ -118,8 +118,10 @@ function ProductCard({ p, index, featured = false, className = "" }) {
   );
   const grupos = gruposLivres(p);
   const [extras, setExtras] = useState({});
+  const [qtd, setQtd] = useState(1);
   const price = priceFor(p, sel);
-  const msg = pedidoTexto("Olá! Quero encomendar para o Natal", p, sel, extras, price);
+  const total = price != null ? price * qtd : null;
+  const msg = pedidoTexto("Olá! Quero encomendar para o Natal", p, sel, extras, price, qtd);
 
   return (
     <motion.article
@@ -226,13 +228,24 @@ function ProductCard({ p, index, featured = false, className = "" }) {
               </fieldset>
             );
           })}
+
+          <fieldset className="m-0 border-0 p-0">
+            <legend className="mb-1.5 p-0 font-figtree text-[11px] font-bold tracking-[.02em] text-snow/55">Quantidade</legend>
+            <div className="inline-flex items-center gap-1 rounded-full bg-black/25 p-1">
+              <button type="button" aria-label={`Diminuir quantidade de ${p.name}`} disabled={qtd <= 1} onClick={() => setQtd(limitarQtd(qtd - 1))} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[.1] font-figtree text-lg font-bold text-gold-200 transition-colors hover:bg-gold-300/20 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-white/[.1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300">−</button>
+              <output aria-live="polite" className="w-10 text-center font-figtree text-[15px] font-bold tabular-nums text-snow">{qtd}</output>
+              <button type="button" aria-label={`Aumentar quantidade de ${p.name}`} disabled={qtd >= QTD_MAX} onClick={() => setQtd(limitarQtd(qtd + 1))} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[.1] font-figtree text-lg font-bold text-gold-200 transition-colors hover:bg-gold-300/20 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-white/[.1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300">+</button>
+            </div>
+          </fieldset>
         </div>
 
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-white/10 pt-4">
           <div aria-live="polite">
-            <small className="block font-figtree text-[11px] font-bold tracking-[.02em] text-snow/55">Valor</small>
+            <small className="block font-figtree text-[11px] font-bold tracking-[.02em] text-snow/55">
+              {qtd > 1 && price != null ? `Total (${qtd} × ${formatPrice(price)})` : "Valor"}
+            </small>
             <strong className={`font-gloock font-normal ${price != null ? "gold-text text-[1.9rem]" : "text-[1.3rem] text-snow/80"}`}>
-              {price != null ? formatPrice(price) : "Sob consulta"}
+              {total != null ? formatPrice(total) : "Sob consulta"}
             </strong>
           </div>
           <GoldButton href={waLink(msg)} external className="px-5 py-3 text-[14px]">
@@ -554,7 +567,7 @@ export default function NatalLanding() {
       {/* barra fixa no celular */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-pine-950/75 p-3 backdrop-blur-xl md:hidden">
         <GoldButton href={hello} external className="w-full">
-          <WhatsIcon /> Encomendar meu Natal
+          <WhatsIcon /> Encomendar meu doce para o Natal
         </GoldButton>
       </div>
     </div>
