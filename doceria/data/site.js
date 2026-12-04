@@ -79,6 +79,9 @@ export const pedidoTexto = (intro, product, sel, extras, price) => {
 export const formatPrice = (v) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+// Doces em destaque, lado a lado, no topo da página inicial e do cardápio.
+export const favoritas = ["red-velvet", "bombom-morango"];
+
 // Seções do cardápio, na ordem em que aparecem.
 export const categories = [
   { id: "tortas", title: "Tortas e taças", note: "Dois tamanhos: 6 a 8 pessoas ou 10 a 15 pessoas." },

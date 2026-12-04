@@ -421,6 +421,25 @@ legend {
 .price strong.ask { font-size: var(--fs-price-ask); color: var(--choc); }
 .buy .btn { padding: .75rem var(--space-md); }
 
+/* ── Favoritas: dois cards maiores, lado a lado ── */
+.cat-featured .grid { --cols: 2; max-width: 720px; margin-inline: auto; }
+.card.featured { box-shadow: var(--shadow-hover); outline: 2px solid var(--berry-soft); }
+.card.featured .media { position: relative; }
+
+.badge {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  padding: var(--space-3xs) var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: var(--berry);
+  color: var(--on-accent);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
 /* ── Footer ── */
 footer {
   text-align: center;
@@ -445,7 +464,7 @@ footer p { color: var(--muted); margin-bottom: .6rem; }
 }
 
 @media (max-width: 640px) {
-  .grid { --cols: 1; max-width: 440px; margin-inline: auto; }
+  .grid, .cat-featured .grid { --cols: 1; max-width: 440px; margin-inline: auto; }
   .top nav a:not(.btn) { display: none; }
   .brand { font-size: 1.25rem; }
   .cta .btn { flex: 1; }
