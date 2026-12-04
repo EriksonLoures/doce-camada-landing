@@ -1,16 +1,10 @@
 // Edite aqui: nome, WhatsApp e cardápio.
 export const site = {
   name: "Doce Camada",
-  // Só os dígitos (ex.: 5511999998888). O wa.me não abre a conversa com +, espaço, traço ou parênteses.
-  whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP || "").replace(/\D/g, ""),
+  // WhatsApp da loja: (31) 99251-6864, com DDI 55, só dígitos.
+  whatsapp: "5531992516864",
   instagram: "",
 };
-
-if (!site.whatsapp) {
-  console.warn(
-    "[Doce Camada] NEXT_PUBLIC_WHATSAPP não definido. Configure o número em .env.local (local) ou nas variáveis de ambiente da hospedagem."
-  );
-}
 
 export const waLink = (text) =>
   `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
