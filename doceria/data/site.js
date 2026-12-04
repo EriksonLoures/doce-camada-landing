@@ -44,23 +44,36 @@ export const priceFor = (product, sel) => {
   return rule && rule.value != null ? rule.value : null;
 };
 
-// Texto do pedido para o WhatsApp: opções escolhidas, camadas e valor.
-export const pedidoTexto = (intro, product, sel, camadas, price) => {
-  const linhas = [`${intro}: ${product.name}`];
-  product.options.forEach((o) => linhas.push(`${o.label}: ${sel[o.label]}`));
-  if (product.montagem) {
-    linhas.push(`Camadas: ${camadas.join(", ")}`);
-    const sem = product.montagem.choices.filter((c) => !camadas.includes(c));
-    if (sem.length) linhas.push(`Sem: ${sem.join(", ")}`);
-  }
-  if (price != null) linhas.push(`Valor: ${formatPrice(price)}`);
-  return linhas.join("\n");
+// Escolhas que o cliente adiciona tocando: nada vem marcado.
+// São as opções com `livre: true` (escolhe uma) e a `montagem` (escolhe várias).
+export const gruposLivres = (product) => [
+  ...product.options
+    .filter((o) => o.livre)
+    .map((o) => ({ key: o.label, label: o.label, msg: o.label, choices: o.choices, unica: true })),
+  ...(product.montagem
+    ? [{ key: "montagem", label: product.montagem.label, msg: "Camadas", choices: product.montagem.choices }]
+    : []),
+];
+
+// Adiciona ou tira um item do grupo, mantendo a ordem do cardápio.
+export const alternar = (grupo, atuais, c) => {
+  if (atuais.includes(c)) return atuais.filter((x) => x !== c);
+  if (grupo.unica) return [c];
+  return grupo.choices.filter((x) => x === c || atuais.includes(x));
 };
 
-// Marca ou desmarca uma camada, sem deixar a torta sem nenhuma.
-export const alternarCamada = (product, camadas, c) => {
-  if (camadas.includes(c)) return camadas.length > 1 ? camadas.filter((x) => x !== c) : camadas;
-  return product.montagem.choices.filter((x) => x === c || camadas.includes(x));
+// Texto do pedido para o WhatsApp: opções escolhidas, adicionais e valor.
+export const pedidoTexto = (intro, product, sel, extras, price) => {
+  const linhas = [`${intro}: ${product.name}`];
+  product.options
+    .filter((o) => !o.livre)
+    .forEach((o) => linhas.push(`${o.label}: ${sel[o.label]}`));
+  gruposLivres(product).forEach((g) => {
+    const itens = extras[g.key] || [];
+    linhas.push(`${g.msg}: ${itens.length ? itens.join(", ") : g.unica ? "não escolhido" : "nenhuma escolhida"}`);
+  });
+  if (price != null) linhas.push(`Valor: ${formatPrice(price)}`);
+  return linhas.join("\n");
 };
 
 export const formatPrice = (v) =>
@@ -88,7 +101,7 @@ export const products = [
     prices: porTamanho(110, 198),
     options: [
       tamanho,
-      { label: "Para decorar", choices: ["Canela", "Cacau"] },
+      { label: "Para decorar", choices: ["Canela", "Cacau"], livre: true },
     ],
   },
   {
@@ -100,11 +113,11 @@ export const products = [
     prices: porTamanho(118, 205),
     options: [
       tamanho,
-      { label: "Para decorar", choices: ["Canela", "Cacau"] },
+      { label: "Para decorar", choices: ["Canela", "Cacau"], livre: true },
     ],
-    // O cliente marca ou desmarca as camadas. Todas vêm marcadas e o preço não muda.
+    // O cliente adiciona as camadas que quiser. Nada vem marcado e o preço não muda.
     montagem: {
-      label: "Monte a sua",
+      label: "Monte a sua: toque para adicionar",
       choices: ["Chantilly", "Creme de doce de leite", "Morango", "Crocante de biscoito Tostines"],
     },
   },
