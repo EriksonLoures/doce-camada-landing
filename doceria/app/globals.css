@@ -370,6 +370,37 @@ legend {
 }
 .seg input:focus-visible + span { outline: var(--focus-ring); outline-offset: 1px; }
 
+/* Montagem: camadas que o cliente marca ou desmarca */
+.pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.pick label { cursor: pointer; }
+.pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pick span {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .4rem .7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--seg-bg);
+  font-size: var(--fs-option);
+  font-weight: var(--fw-semibold);
+  color: var(--muted);
+  text-decoration: line-through;
+  user-select: none;
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+.pick span::before { content: "+"; font-weight: var(--fw-bold); }
+.pick input:checked + span {
+  background: var(--surface);
+  border-color: var(--berry);
+  color: var(--berry);
+  text-decoration: none;
+  box-shadow: var(--shadow-chip);
+}
+.pick input:checked + span::before { content: "✓"; }
+.pick input:disabled + span { cursor: not-allowed; }
+.pick input:focus-visible + span { outline: var(--focus-ring); outline-offset: 1px; }
+
 /* Rodapé do card: preço e botão na mesma linha */
 .buy {
   display: flex;
