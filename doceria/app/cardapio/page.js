@@ -27,7 +27,7 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-art">
-            <img className="hero-img" src="/images/bombom-morango.jpg" alt="Bombom aberto de morango com mousse de chocolate" />
+            <img className="hero-img" src="/images/bombom-morango.jpg" alt="Bombom Aberto de Morango com mousse de chocolate" />
           </div>
         </section>
 
