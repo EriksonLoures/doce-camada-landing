@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { products, categories, favoritas, waLink, priceFor, formatPrice, pedidoTexto, alternarCamada } from "../data/site";
+import { products, categories, favoritas, waLink, priceFor, formatPrice, pedidoTexto, gruposLivres, alternar } from "../data/site";
 
 function WhatsIcon() {
   return (
@@ -12,11 +12,12 @@ function WhatsIcon() {
 
 function Card({ p, featured = false }) {
   const [sel, setSel] = useState(() =>
-    Object.fromEntries(p.options.map((o) => [o.label, o.choices[0]]))
+    Object.fromEntries(p.options.filter((o) => !o.livre).map((o) => [o.label, o.choices[0]]))
   );
-  const [camadas, setCamadas] = useState(() => p.montagem?.choices || []);
+  const grupos = gruposLivres(p);
+  const [extras, setExtras] = useState({});
   const price = priceFor(p, sel);
-  const msg = pedidoTexto("Olá! Quero encomendar", p, sel, camadas, price);
+  const msg = pedidoTexto("Olá! Quero encomendar", p, sel, extras, price);
 
   return (
     <article className={featured ? "card featured" : "card"}>
@@ -41,7 +42,7 @@ function Card({ p, featured = false }) {
         )}
 
         <div className="options">
-          {p.options.map((o) => (
+          {p.options.filter((o) => !o.livre).map((o) => (
             <fieldset key={o.label}>
               <legend>{o.label}</legend>
               <div className="seg" style={{ "--n": o.choices.length }}>
@@ -60,27 +61,29 @@ function Card({ p, featured = false }) {
             </fieldset>
           ))}
 
-          {p.montagem && (
-            <fieldset>
-              <legend>{p.montagem.label}</legend>
-              <div className="pick">
-                {p.montagem.choices.map((c) => {
-                  const on = camadas.includes(c);
-                  return (
-                    <label key={c}>
-                      <input
-                        type="checkbox"
-                        checked={on}
-                        disabled={on && camadas.length === 1}
-                        onChange={() => setCamadas(alternarCamada(p, camadas, c))}
-                      />
-                      <span>{c}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-          )}
+          {grupos.map((g) => {
+            const atuais = extras[g.key] || [];
+            return (
+              <fieldset key={g.key}>
+                <legend>{g.unica ? `${g.label}: escolha uma` : g.label}</legend>
+                <div className="pick">
+                  {g.choices.map((c) => {
+                    const on = atuais.includes(c);
+                    return (
+                      <label key={c}>
+                        <input
+                          type="checkbox"
+                          checked={on}
+                          onChange={() => setExtras({ ...extras, [g.key]: alternar(g, atuais, c) })}
+                        />
+                        <span>{c}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            );
+          })}
         </div>
       </div>
 

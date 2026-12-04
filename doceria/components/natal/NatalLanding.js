@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { site, products, waLink, priceFor, formatPrice, pedidoTexto, alternarCamada } from "../../data/site";
+import { site, products, waLink, priceFor, formatPrice, pedidoTexto, gruposLivres, alternar } from "../../data/site";
 import { natal } from "../../data/natal";
 import Snow from "./Snow";
 import { GiftBox, Ornament, CandyCane, Star } from "./Illustrations";
@@ -113,10 +113,13 @@ function useDaysToChristmas() {
 /* ───────── card de produto ───────── */
 
 function ProductCard({ p, index, featured = false, className = "" }) {
-  const [sel, setSel] = useState(() => Object.fromEntries(p.options.map((o) => [o.label, o.choices[0]])));
-  const [camadas, setCamadas] = useState(() => p.montagem?.choices || []);
+  const [sel, setSel] = useState(() =>
+    Object.fromEntries(p.options.filter((o) => !o.livre).map((o) => [o.label, o.choices[0]]))
+  );
+  const grupos = gruposLivres(p);
+  const [extras, setExtras] = useState({});
   const price = priceFor(p, sel);
-  const msg = pedidoTexto("Olá! Quero encomendar para o Natal", p, sel, camadas, price);
+  const msg = pedidoTexto("Olá! Quero encomendar para o Natal", p, sel, extras, price);
 
   return (
     <motion.article
@@ -160,7 +163,7 @@ function ProductCard({ p, index, featured = false, className = "" }) {
         )}
 
         <div className="flex flex-col gap-3">
-          {p.options.map((o) => (
+          {p.options.filter((o) => !o.livre).map((o) => (
             <fieldset key={o.label} className="m-0 border-0 p-0">
               <legend className="mb-1.5 p-0 font-figtree text-[11px] font-bold tracking-[.02em] text-snow/55">{o.label}</legend>
               <div className="grid gap-1 rounded-full bg-black/25 p-1" style={{ gridTemplateColumns: `repeat(${o.choices.length}, minmax(0, 1fr))` }}>
@@ -193,33 +196,36 @@ function ProductCard({ p, index, featured = false, className = "" }) {
             </fieldset>
           ))}
 
-          {p.montagem && (
-            <fieldset className="m-0 border-0 p-0">
-              <legend className="mb-1.5 p-0 font-figtree text-[11px] font-bold tracking-[.02em] text-snow/55">{p.montagem.label}</legend>
-              <div className="flex flex-wrap gap-1.5">
-                {p.montagem.choices.map((c) => {
-                  const on = camadas.includes(c);
-                  const last = on && camadas.length === 1;
-                  return (
-                    <label
-                      key={c}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-figtree text-[12.5px] font-semibold transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-300 ${last ? "cursor-not-allowed" : "cursor-pointer"} ${on ? "border-gold-300/70 bg-gold-300/15 text-gold-200" : "border-white/15 bg-black/20 text-snow/45 line-through hover:text-snow/70"}`}
-                    >
-                      <input
-                        type="checkbox"
-                        className="sr-only"
-                        checked={on}
-                        disabled={last}
-                        onChange={() => setCamadas(alternarCamada(p, camadas, c))}
-                      />
-                      <span aria-hidden="true" className="font-bold no-underline">{on ? "✓" : "+"}</span>
-                      {c}
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-          )}
+          {grupos.map((g) => {
+            const atuais = extras[g.key] || [];
+            return (
+              <fieldset key={g.key} className="m-0 border-0 p-0">
+                <legend className="mb-1.5 p-0 font-figtree text-[11px] font-bold tracking-[.02em] text-snow/55">
+                  {g.unica ? `${g.label}: escolha uma` : g.label}
+                </legend>
+                <div className="flex flex-wrap gap-1.5">
+                  {g.choices.map((c) => {
+                    const on = atuais.includes(c);
+                    return (
+                      <label
+                        key={c}
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-figtree text-[12.5px] font-semibold transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-300 ${on ? "border-transparent bg-gradient-to-b from-gold-200 to-gold-400 text-pine-950" : "border-dashed border-gold-300/50 bg-transparent text-gold-200 hover:bg-gold-300/10"}`}
+                      >
+                        <input
+                          type="checkbox"
+                          className="sr-only"
+                          checked={on}
+                          onChange={() => setExtras({ ...extras, [g.key]: alternar(g, atuais, c) })}
+                        />
+                        <span aria-hidden="true" className="font-bold">{on ? "✓" : "+"}</span>
+                        {c}
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            );
+          })}
         </div>
 
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-white/10 pt-4">
