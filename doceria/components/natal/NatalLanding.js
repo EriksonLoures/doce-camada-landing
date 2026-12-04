@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { site, products, waLink, priceFor, formatPrice } from "../../data/site";
+import { site, products, waLink, priceFor, formatPrice, pedidoTexto, alternarCamada } from "../../data/site";
 import { natal } from "../../data/natal";
 import Snow from "./Snow";
 import { GiftBox, Ornament, CandyCane, Star } from "./Illustrations";
@@ -114,11 +114,9 @@ function useDaysToChristmas() {
 
 function ProductCard({ p, index, featured = false, className = "" }) {
   const [sel, setSel] = useState(() => Object.fromEntries(p.options.map((o) => [o.label, o.choices[0]])));
+  const [camadas, setCamadas] = useState(() => p.montagem?.choices || []);
   const price = priceFor(p, sel);
-  const msg =
-    `Olá! Quero encomendar para o Natal: ${p.name}\n` +
-    p.options.map((o) => `${o.label}: ${sel[o.label]}`).join("\n") +
-    (price != null ? `\nValor: ${formatPrice(price)}` : "");
+  const msg = pedidoTexto("Olá! Quero encomendar para o Natal", p, sel, camadas, price);
 
   return (
     <motion.article
@@ -194,6 +192,34 @@ function ProductCard({ p, index, featured = false, className = "" }) {
               </div>
             </fieldset>
           ))}
+
+          {p.montagem && (
+            <fieldset className="m-0 border-0 p-0">
+              <legend className="mb-1.5 p-0 font-figtree text-[11px] font-bold uppercase tracking-[.16em] text-snow/55">{p.montagem.label}</legend>
+              <div className="flex flex-wrap gap-1.5">
+                {p.montagem.choices.map((c) => {
+                  const on = camadas.includes(c);
+                  const last = on && camadas.length === 1;
+                  return (
+                    <label
+                      key={c}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-figtree text-[12.5px] font-semibold transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-300 ${last ? "cursor-not-allowed" : "cursor-pointer"} ${on ? "border-gold-300/70 bg-gold-300/15 text-gold-200" : "border-white/15 bg-black/20 text-snow/45 line-through hover:text-snow/70"}`}
+                    >
+                      <input
+                        type="checkbox"
+                        className="sr-only"
+                        checked={on}
+                        disabled={last}
+                        onChange={() => setCamadas(alternarCamada(p, camadas, c))}
+                      />
+                      <span aria-hidden="true" className="font-bold no-underline">{on ? "✓" : "+"}</span>
+                      {c}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
         </div>
 
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-white/10 pt-4">

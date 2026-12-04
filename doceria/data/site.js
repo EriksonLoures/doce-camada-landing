@@ -44,6 +44,25 @@ export const priceFor = (product, sel) => {
   return rule && rule.value != null ? rule.value : null;
 };
 
+// Texto do pedido para o WhatsApp: opções escolhidas, camadas e valor.
+export const pedidoTexto = (intro, product, sel, camadas, price) => {
+  const linhas = [`${intro}: ${product.name}`];
+  product.options.forEach((o) => linhas.push(`${o.label}: ${sel[o.label]}`));
+  if (product.montagem) {
+    linhas.push(`Camadas: ${camadas.join(", ")}`);
+    const sem = product.montagem.choices.filter((c) => !camadas.includes(c));
+    if (sem.length) linhas.push(`Sem: ${sem.join(", ")}`);
+  }
+  if (price != null) linhas.push(`Valor: ${formatPrice(price)}`);
+  return linhas.join("\n");
+};
+
+// Marca ou desmarca uma camada, sem deixar a torta sem nenhuma.
+export const alternarCamada = (product, camadas, c) => {
+  if (camadas.includes(c)) return camadas.length > 1 ? camadas.filter((x) => x !== c) : camadas;
+  return product.montagem.choices.filter((x) => x === c || camadas.includes(x));
+};
+
 export const formatPrice = (v) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -80,9 +99,17 @@ export const products = [
     category: "tortas",
     name: "Torta Morangoffe",
     image: "/images/morangoffe.jpg",
-    layers: [], // TODO: descrição das camadas
+    layers: [],
     prices: porTamanho(118, 205),
-    options: [tamanho],
+    options: [
+      tamanho,
+      { label: "Para decorar", choices: ["Canela", "Cacau"] },
+    ],
+    // O cliente marca ou desmarca as camadas. Todas vêm marcadas e o preço não muda.
+    montagem: {
+      label: "Monte a sua",
+      choices: ["Chantilly", "Creme de doce de leite", "Morango", "Crocante de biscoito Tostines"],
+    },
   },
   {
     id: "bombom-morango",

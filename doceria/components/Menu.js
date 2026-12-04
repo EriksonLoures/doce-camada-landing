@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { products, categories, favoritas, waLink, priceFor, formatPrice } from "../data/site";
+import { products, categories, favoritas, waLink, priceFor, formatPrice, pedidoTexto, alternarCamada } from "../data/site";
 
 function WhatsIcon() {
   return (
@@ -14,11 +14,9 @@ function Card({ p, featured = false }) {
   const [sel, setSel] = useState(() =>
     Object.fromEntries(p.options.map((o) => [o.label, o.choices[0]]))
   );
+  const [camadas, setCamadas] = useState(() => p.montagem?.choices || []);
   const price = priceFor(p, sel);
-  const msg =
-    `Olá! Quero encomendar: ${p.name}\n` +
-    p.options.map((o) => `${o.label}: ${sel[o.label]}`).join("\n") +
-    (price != null ? `\nValor: ${formatPrice(price)}` : "");
+  const msg = pedidoTexto("Olá! Quero encomendar", p, sel, camadas, price);
 
   return (
     <article className={featured ? "card featured" : "card"}>
@@ -61,6 +59,28 @@ function Card({ p, featured = false }) {
               </div>
             </fieldset>
           ))}
+
+          {p.montagem && (
+            <fieldset>
+              <legend>{p.montagem.label}</legend>
+              <div className="pick">
+                {p.montagem.choices.map((c) => {
+                  const on = camadas.includes(c);
+                  return (
+                    <label key={c}>
+                      <input
+                        type="checkbox"
+                        checked={on}
+                        disabled={on && camadas.length === 1}
+                        onChange={() => setCamadas(alternarCamada(p, camadas, c))}
+                      />
+                      <span>{c}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
         </div>
       </div>
 
