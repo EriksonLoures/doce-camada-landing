@@ -112,17 +112,18 @@ export const products = [
     category: "tortas",
     name: "Torta Morangoffe",
     image: "/images/morangoffe.jpg",
-    layers: [],
+    layers: [
+      "Canela ou cacau para decorar",
+      "Chantilly",
+      "Creme de doce de leite",
+      "Morango",
+      "Crocante de biscoito Tostines",
+    ],
     prices: porTamanho(118, 205),
     options: [
       tamanho,
       { label: "Para decorar", choices: ["Canela", "Cacau"], livre: true },
     ],
-    // O cliente adiciona as camadas que quiser. Nada vem marcado e o preço não muda.
-    montagem: {
-      label: "Monte a sua: toque para adicionar",
-      choices: ["Chantilly", "Creme de doce de leite", "Morango", "Crocante de biscoito Tostines"],
-    },
   },
   {
     id: "bombom-morango",
