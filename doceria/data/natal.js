@@ -1,5 +1,7 @@
 // Página de Natal (/natal). Edite aqui os textos que dependem da doceria.
 // Os produtos e preços vêm de data/site.js.
+import { favoritas } from "./site";
+
 export const natal = {
   // Último dia para encomendar (texto que aparece na página).
   // Deixe null para não mostrar data nem contagem.
@@ -13,8 +15,11 @@ export const natal = {
   // Deixe null para não mostrar.
   promo: null,
 
+  // Doces em destaque, lado a lado, logo abaixo do topo (definidos em data/site.js).
+  favoritas,
+
   // Doces da seção "Mesa de Natal", na ordem.
-  destaques: ["red-velvet", "bombom-morango", "banoffee", "morangoffe", "bombom-uva"],
+  destaques: ["banoffee", "morangoffe", "bombom-uva"],
 
   // Biscoitos da seção "Presentes".
   presentes: ["biscoito-tradicional", "biscoito-doce-de-leite"],
