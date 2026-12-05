@@ -29,7 +29,7 @@ function GoldButton({ href, children, external, className = "" }) {
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.97 }}
-      className={`cta-glow inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-6 py-3.5 font-figtree text-[15px] font-bold text-pine-950 no-underline shadow-[0_8px_24px_-10px_rgb(227_184_100/.7)] hover:from-gold-200 hover:to-gold-400 ${className}`}
+      className={`cta-glow inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-5 py-3.5 font-figtree text-[14px] font-bold text-pine-950 no-underline min-[360px]:px-6 min-[360px]:text-[15px] shadow-[0_8px_24px_-10px_rgb(227_184_100/.7)] hover:from-gold-200 hover:to-gold-400 ${className}`}
     >
       {children}
     </motion.a>
@@ -44,7 +44,7 @@ function GlassButton({ href, children, external, className = "" }) {
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.97 }}
-      className={`cta-ghost inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[.07] px-6 py-3.5 font-figtree text-[15px] font-semibold text-snow no-underline backdrop-blur-md transition-[box-shadow,background-color] duration-300 hover:bg-white/[.12] ${className}`}
+      className={`cta-ghost inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[.07] px-5 py-3.5 font-figtree text-[14px] font-semibold min-[360px]:px-6 min-[360px]:text-[15px] text-snow no-underline backdrop-blur-md transition-[box-shadow,background-color] duration-300 hover:bg-white/[.12] ${className}`}
     >
       {children}
     </motion.a>
@@ -310,7 +310,7 @@ function Countdown({ left, className = "" }) {
   ];
   return (
     <div className={className}>
-      <p className="prazo-blink mb-3 inline-flex items-center gap-2 rounded-full border border-berry/70 bg-berry/20 px-3.5 py-1.5 font-figtree text-[13px] font-bold tracking-[.02em] text-snow">
+      <p className="prazo-blink mb-3 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-berry/70 bg-berry/20 px-3 py-1.5 font-figtree text-[12px] min-[360px]:px-3.5 min-[360px]:text-[13px] font-bold tracking-[.02em] text-snow">
         <span className="relative flex h-2.5 w-2.5">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-berry opacity-75" />
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-berry" />
@@ -341,7 +341,6 @@ export default function NatalLanding() {
   const favoritas = byId(natal.favoritas);
   const destaques = byId(natal.destaques);
   const presentes = byId(natal.presentes);
-  const menor = Math.min(...[...favoritas, ...destaques].map((p) => priceFor(p, { Tamanho: p.options[0].choices[0] })).filter((v) => v != null));
 
   return (
     <div className="natal-page relative min-h-screen overflow-x-clip font-figtree">
@@ -410,19 +409,12 @@ export default function NatalLanding() {
                 <Countdown left={left} className="mt-8" />
               </motion.div>
             )}
-            <motion.div variants={fadeUp} className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <GoldButton href="#ceia">Escolher meu doce de Natal</GoldButton>
-              <GlassButton href={hello} external>
+            <motion.div variants={fadeUp} className="mt-9 flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
+              <GoldButton href="#ceia" className="whitespace-nowrap">Escolher meu doce de Natal</GoldButton>
+              <GlassButton href={hello} external className="whitespace-nowrap">
                 <WhatsIcon /> Falar no WhatsApp
               </GlassButton>
             </motion.div>
-            <motion.ul variants={fadeUp} className="mt-9 flex list-none flex-wrap gap-x-6 gap-y-2 p-0 font-figtree text-sm text-snow/65">
-              {Number.isFinite(menor) && (
-                <li><strong className="text-gold-300">A partir de {formatPrice(menor)}</strong></li>
-              )}
-              <li>6 a 8 ou 10 a 15 pessoas</li>
-              <li>Feito por encomenda</li>
-            </motion.ul>
           </motion.div>
 
           {/* foto em moldura de vidro, com enfeites flutuando em volta */}
@@ -558,12 +550,12 @@ export default function NatalLanding() {
 
         {/* ── chamada final ── */}
         <section className="mx-auto max-w-6xl px-4 pb-28 md:px-6">
-          <Reveal className="relative overflow-hidden rounded-[36px] border border-gold-300/25 bg-gradient-to-br from-pine-700/70 via-pine-800/60 to-pine-900/70 px-6 py-14 text-center shadow-[0_40px_100px_-40px_rgb(0_0_0/.9)] backdrop-blur-xl md:px-16 md:py-20">
+          <Reveal className="relative overflow-hidden rounded-[36px] border border-gold-300/25 bg-gradient-to-br from-pine-700/70 via-pine-800/60 to-pine-900/70 px-4 py-14 text-center sm:px-6 shadow-[0_40px_100px_-40px_rgb(0_0_0/.9)] backdrop-blur-xl md:px-16 md:py-20">
             <div aria-hidden="true" className="absolute -top-24 left-1/2 h-56 w-[36rem] -translate-x-1/2 rounded-full bg-gold-400/20 blur-3xl" />
-            <Float className="left-4 top-6 w-12 md:left-12 md:w-16" duration={4.4} tilt={-10}>
+            <Float className="left-4 top-6 hidden w-12 sm:block md:left-12 md:w-16" duration={4.4} tilt={-10}>
               <Ornament tone="red" className="w-full" />
             </Float>
-            <Float className="bottom-6 right-4 w-16 md:right-14 md:w-24" duration={5} delay={0.5} tilt={6}>
+            <Float className="bottom-6 right-4 hidden w-16 sm:block md:right-14 md:w-24" duration={5} delay={0.5} tilt={6}>
               <GiftBox className="w-full" />
             </Float>
 
@@ -586,7 +578,7 @@ export default function NatalLanding() {
                   : "Tudo é feito por encomenda. Então, o quanto antes você pedir, melhor!"}
             </p>
             <div className="relative mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-              <GoldButton href={hello} external>
+              <GoldButton href={hello} external className="whitespace-nowrap">
                 <WhatsIcon /> Encomendar pelo WhatsApp
               </GoldButton>
               <GlassButton href="#ceia">Ver os doces de Natal</GlassButton>
@@ -607,14 +599,19 @@ export default function NatalLanding() {
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="cta-glow flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-6 py-3.5 font-figtree text-[15px] font-bold text-pine-950"
+            className="cta-glow flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-4 py-3.5 font-figtree text-[14px] font-bold text-pine-950 min-[360px]:text-[15px]"
           >
             <CartIcon /> Ver carrinho ({cart.count}) · {formatPrice(cart.total)}
           </button>
         ) : (
-          <GoldButton href={hello} external className="w-full">
+          <a
+            href={hello}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cta-glow flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-4 py-3.5 font-figtree text-[14px] font-bold text-pine-950 no-underline min-[360px]:text-[15px]"
+          >
             <WhatsIcon /> Encomendar meu doce para o Natal
-          </GoldButton>
+          </a>
         )}
       </div>
 

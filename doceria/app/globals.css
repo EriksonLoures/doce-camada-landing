@@ -553,6 +553,8 @@ footer {
   justify-items: center;
 }
 footer h2 { font-size: var(--fs-closing); }
+/* espaço para o botão flutuante do carrinho não cobrir o rodapé */
+footer { padding-bottom: calc(var(--space-section) + 4.5rem); }
 footer p { color: var(--muted); margin-bottom: .6rem; }
 
 /* ════════ Responsivo ════════ */
