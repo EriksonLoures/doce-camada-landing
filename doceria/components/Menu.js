@@ -58,17 +58,16 @@ function Card({ p, featured = false }) {
         <h4>{p.name}</h4>
 
         {p.layers.length > 0 && (
-          <ul className="layers" aria-label="Camadas">
-            {p.layers.map((l) => (
-              <li key={l}>{l}</li>
-            ))}
-          </ul>
+          <p className="layers-line">
+            <span className="sr-only">Camadas: </span>
+            {p.layers.join(" · ")}
+          </p>
         )}
 
         <div className="options">
           {p.options.filter((o) => !o.livre).map((o) => (
-            <fieldset key={o.label}>
-              <legend>{o.label}</legend>
+            <div key={o.label} className="opt" role="radiogroup" aria-label={o.label}>
+              <span className="opt-label">{o.label}</span>
               <div className="seg" style={{ "--n": o.choices.length }}>
                 {o.choices.map((c) => (
                   <label key={c}>
@@ -82,14 +81,14 @@ function Card({ p, featured = false }) {
                   </label>
                 ))}
               </div>
-            </fieldset>
+            </div>
           ))}
 
           {grupos.map((g) => {
             const atuais = extras[g.key] || [];
             return (
-              <fieldset key={g.key}>
-                <legend>{g.unica ? `${g.label}: escolha uma` : g.label}</legend>
+              <div key={g.key} className="opt" role="group" aria-label={g.unica ? `${g.label}: escolha uma` : g.label}>
+                <span className="opt-label">{g.label}</span>
                 <div className="pick">
                   {g.choices.map((c) => {
                     const on = atuais.includes(c);
@@ -105,18 +104,18 @@ function Card({ p, featured = false }) {
                     );
                   })}
                 </div>
-              </fieldset>
+              </div>
             );
           })}
 
-          <fieldset>
-            <legend>Quantidade</legend>
+          <div className="opt" role="group" aria-label="Quantidade">
+            <span className="opt-label">Quantidade</span>
             <div className="qty">
               <button type="button" aria-label={`Diminuir quantidade de ${p.name}`} disabled={qtd <= 1} onClick={() => setQtd(limitarQtd(qtd - 1))}>−</button>
               <output aria-live="polite">{qtd}</output>
               <button type="button" aria-label={`Aumentar quantidade de ${p.name}`} disabled={qtd >= QTD_MAX} onClick={() => setQtd(limitarQtd(qtd + 1))}>+</button>
             </div>
-          </fieldset>
+          </div>
         </div>
       </div>
 
@@ -246,7 +245,7 @@ export default function Menu() {
             <h3 id="cat-favoritas">Favoritas da casa</h3>
             <p>{destaques.map((p) => p.name).join(" e ")}</p>
           </header>
-          <div className="grid">
+          <div className="cards-grid">
             {destaques.map((p) => (
               <Card key={p.id} p={p} featured />
             ))}
@@ -259,7 +258,7 @@ export default function Menu() {
             <h3 id={`cat-${cat.id}`}>{cat.title}</h3>
             <p>{cat.note}</p>
           </header>
-          <div className="grid">
+          <div className="cards-grid">
             {products
               .filter((p) => p.category === cat.id && !favoritas.includes(p.id))
               .map((p) => (
