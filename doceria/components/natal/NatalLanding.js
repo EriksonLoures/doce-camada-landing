@@ -310,10 +310,10 @@ function Countdown({ left, className = "" }) {
   ];
   return (
     <div className={className}>
-      <p className="mb-3 flex items-center gap-2 font-figtree text-xs font-bold tracking-[.02em] text-gold-300">
-        <span className="relative flex h-2 w-2">
+      <p className="prazo-blink mb-3 inline-flex items-center gap-2 rounded-full border border-berry/70 bg-berry/20 px-3.5 py-1.5 font-figtree text-[13px] font-bold tracking-[.02em] text-snow">
+        <span className="relative flex h-2.5 w-2.5">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-berry opacity-75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-berry" />
+          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-berry" />
         </span>
         Encomendas até {natal.prazo}
       </p>
