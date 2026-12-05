@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { waLink, formatPrice, products, detalhesItem, pedidoCarrinho, QTD_MAX } from "../../data/site";
+import { site, waLink, formatPrice, products, detalhesItem, pedidoCarrinho, QTD_MAX } from "../../data/site";
 import { useCart } from "../cart/useCart";
 
 export function CartIcon({ className = "h-[18px] w-[18px]" }) {
@@ -111,7 +111,10 @@ export default function CartDrawer({ open, onClose }) {
                       </small>
                       {temSobConsulta && <small className="block font-figtree text-[11px] text-snow/50">Mais itens sob consulta</small>}
                     </div>
-                    <strong className="gold-text font-gloock text-[2rem] font-normal">{formatPrice(total)}</strong>
+                    <div className="text-right">
+                      <strong className="gold-text block font-gloock text-[2rem] font-normal leading-none">{formatPrice(total)}</strong>
+                      <small className="mt-1 block font-figtree text-[11.5px] font-semibold text-gold-200/80">{site.pagamento}</small>
+                    </div>
                   </div>
                   <a
                     href={waLink(msg)}
