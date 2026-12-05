@@ -260,6 +260,9 @@ function ProductCard({ p, index, featured = false, className = "" }) {
             <strong className={`font-gloock font-normal ${price != null ? "gold-text text-[1.9rem]" : "text-[1.3rem] text-snow/80"}`}>
               {total != null ? formatPrice(total) : "Sob consulta"}
             </strong>
+            {price != null && (
+              <small className="block font-figtree text-[11.5px] font-semibold text-gold-200/80">{site.pagamento}</small>
+            )}
           </div>
           <motion.button
             type="button"

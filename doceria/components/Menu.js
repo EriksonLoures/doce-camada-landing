@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { products, categories, favoritas, waLink, priceFor, formatPrice, gruposLivres, alternar, limitarQtd, QTD_MAX, detalhesItem, pedidoCarrinho } from "../data/site";
+import { site, products, categories, favoritas, waLink, priceFor, formatPrice, gruposLivres, alternar, limitarQtd, QTD_MAX, detalhesItem, pedidoCarrinho } from "../data/site";
 import { useCart } from "./cart/useCart";
 
 function CartIcon({ size = 18 }) {
@@ -126,6 +126,7 @@ function Card({ p, featured = false }) {
           <strong className={price == null ? "ask" : undefined}>
             {total != null ? formatPrice(total) : "Sob consulta"}
           </strong>
+          {price != null && <small className="pay">{site.pagamento}</small>}
         </div>
         <button type="button" className="btn" onClick={adicionar}>
           {added ? "✓ Adicionado" : <><CartIcon /> Adicionar</>}
@@ -215,7 +216,10 @@ function Cart() {
                       <small>Total ({count} {count === 1 ? "item" : "itens"})</small>
                       {temSobConsulta && <small>Mais itens sob consulta</small>}
                     </div>
-                    <div className="price"><strong>{formatPrice(total)}</strong></div>
+                    <div className="price">
+                      <strong>{formatPrice(total)}</strong>
+                      <small className="pay">{site.pagamento}</small>
+                    </div>
                   </div>
                   <a className="btn" href={waLink(msg)} target="_blank" rel="noopener noreferrer">
                     <WhatsIcon /> Enviar pedido pelo WhatsApp

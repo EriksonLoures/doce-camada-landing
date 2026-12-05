@@ -4,6 +4,8 @@ export const site = {
   // WhatsApp da loja: (31) 99251-6864, com DDI 55, só dígitos.
   whatsapp: "5531992516864",
   instagram: "",
+  // Aviso mostrado junto aos valores (cards, carrinho e mensagem do WhatsApp).
+  pagamento: "No dinheiro ou Pix",
 };
 
 export const waLink = (text) =>
@@ -127,6 +129,7 @@ export const pedidoCarrinho = (itens, { natal = false } = {}) => {
   linhas.push("━━━━━━━━━━━━");
   linhas.push(`*Total do pedido: ${formatPrice(total)}*`);
   linhas.push(`${qtdTotal} ${qtdTotal === 1 ? "item" : "itens"}${sobConsulta ? ", com itens sob consulta" : ""}`);
+  linhas.push(`_Valores ${site.pagamento.charAt(0).toLowerCase()}${site.pagamento.slice(1)}_`);
   linhas.push("");
   linhas.push("Podem me confirmar a disponibilidade e a data de retirada? Obrigado!");
   return linhas.join("\n");

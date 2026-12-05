@@ -520,6 +520,8 @@ legend {
   color: var(--berry);
   font-variant-numeric: tabular-nums;
 }
+.price small.pay { margin-top: .2rem; font-weight: var(--fw-semibold); color: var(--choc); }
+.cart-foot .price:last-child { text-align: right; }
 .price strong.ask { font-size: var(--fs-price-ask); color: var(--choc); }
 .buy .btn { padding: .75rem var(--space-md); }
 
