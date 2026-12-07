@@ -73,6 +73,12 @@ export const dataBR = (v) => v.split("-").reverse().join("/");
 export const enderecoTexto = (c) =>
   `${c.rua}, ${c.numero}${c.complemento ? ` - ${c.complemento}` : ""}, ${c.bairro}, ${c.cidade}, CEP ${c.cep}`;
 
+// Aviso que aparece quando o cliente escolhe Entrega.
+export const AVISO_ENTREGA = {
+  destaque: "🎁 Seu doce vai até você com todo o cuidado.",
+  texto: "Para chegar perfeito, do jeitinho que saiu da nossa cozinha, a entrega tem uma pequena taxa, calculada pelo seu endereço e confirmada no WhatsApp. Prefere economizar? A retirada no local é gratuita.",
+};
+
 export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) {
   const [dados, setDados] = useState(VAZIO);
   const [tipo, setTipoState] = useState(""); // "entrega" ou "retirada": nada vem marcado

@@ -628,3 +628,5 @@ footer p { color: var(--muted); margin-bottom: .6rem; }
 .cart-tipo legend { margin-bottom: var(--space-xs); }
 .cart-form .cart-tipo legend { margin-bottom: 0; padding: 0 0 var(--space-xs); }
 .cart-campos .cart-dica { display: block; margin-top: var(--space-3xs); }
+.cart-form .cart-aviso-entrega { margin: 0; padding: .85rem 1rem; border: 1px solid #f6cdd3; border-radius: var(--radius-sm); background: var(--berry-soft); color: var(--ink); font-size: .85rem; line-height: var(--lh-body); }
+.cart-aviso-entrega strong { color: var(--berry-dark); }

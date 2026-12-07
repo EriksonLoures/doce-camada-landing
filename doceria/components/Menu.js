@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { products, categories, favoritas, priceFor, formatPrice, gruposLivres, alternar, limitarQtd, QTD_MAX, detalhesItem } from "../data/site";
 import { useCart } from "./cart/useCart";
-import { useEnvioPedido, CAMPOS } from "./cart/useEnvioPedido";
+import { useEnvioPedido, CAMPOS, AVISO_ENTREGA } from "./cart/useEnvioPedido";
 
 function CartIcon({ size = 18 }) {
   return (
@@ -239,6 +239,9 @@ function Cart() {
                         ))}
                       </div>
                     </fieldset>
+                    {pedido.tipo === "entrega" && (
+                      <p className="cart-aviso-entrega"><strong>{AVISO_ENTREGA.destaque}</strong> {AVISO_ENTREGA.texto}</p>
+                    )}
                     {pedido.tipo === "entrega" && (
                       <div className="cart-campos">
                         <p className="cart-grupo">Endereço de entrega</p>
