@@ -6,7 +6,7 @@ export const site = {
   instagram: "",
   // Planilha Google "Pedidos Doce Camada" (Apps Script implantado como app da Web).
   // Cada pedido enviado pelo carrinho vira uma linha e volta com um ID (DC-0001).
-  planilha: "https://script.google.com/macros/s/AKfycbw-mo1CT74BcS0ZzxGToTBOqHOwMSTxBuNNcEFq92biSezuYSxU1NCUNiID2_ci7G4p/exec",
+  planilha: "https://script.google.com/macros/s/AKfycbzMPGMCejbbl-6NlSqKX5kJlPnaIpXHa8Aws-f7j7DIy58lAMhtfiXfP_mXvf60g1a25w/exec",
 };
 
 export const waLink = (text) =>
@@ -140,16 +140,26 @@ export const pedidoCarrinho = (itens, { natal = false, id = null, cliente = null
   return linhas.join("\n");
 };
 
-// Itens do carrinho em texto curto para a planilha, um por linha.
+// Itens do carrinho no formato da planilha de pedidos:
+// "4 un. Nome", uma linha por opção, "Valor: R$ x" (unitário), itens separados por "; ".
 export const itensPlanilha = (itens) =>
   itens
     .map((it) => {
       const p = products.find((x) => x.id === it.id);
-      const det = p ? detalhesItem(p, it.sel, it.extras) : "";
-      const valor = it.price != null ? formatPrice(it.price * it.qtd) : "sob consulta";
-      return `${it.qtd}× ${it.name}${det ? ` (${det})` : ""}: ${valor}`;
+      const linhas = [`${it.qtd > 1 ? `${it.qtd} un. ` : ""}${it.name}`];
+      if (p) {
+        p.options.filter((o) => !o.livre).forEach((o) => {
+          if (it.sel[o.label]) linhas.push(`${o.label}: ${it.sel[o.label]}`);
+        });
+        gruposLivres(p).forEach((g) => {
+          const esc = (it.extras && it.extras[g.key]) || [];
+          if (esc.length) linhas.push(`${g.msg}: ${esc.join(", ")}`);
+        });
+      }
+      linhas.push(`Valor: ${it.price != null ? formatPrice(it.price) : "sob consulta"}`);
+      return linhas.join("\n");
     })
-    .join("\n");
+    .join("; ");
 
 export const formatPrice = (v) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });

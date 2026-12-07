@@ -69,8 +69,11 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
     setErro("");
     try { window.localStorage.setItem(KEY, JSON.stringify(cliente)); } catch {}
 
-    // Abre a aba já no toque: depois da espera o navegador do celular bloquearia.
-    const aba = window.open("", "_blank");
+    // No computador, abre a aba já no toque: depois da espera o navegador bloquearia.
+    // No celular, fica na mesma aba e vai para o WhatsApp depois: uma aba nova
+    // deixaria esta em segundo plano, e o celular pode pausar o envio à planilha.
+    const celular = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.matchMedia("(pointer: coarse)").matches;
+    const aba = celular ? null : window.open("", "_blank");
     if (aba) {
       try {
         aba.opener = null;
@@ -85,6 +88,7 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
       nome: cliente.nome,
       whatsapp: cliente.whatsapp,
       itens: itensPlanilha(items),
+      valor: total,
       total: formatPrice(total) + (temSobConsulta ? " + itens sob consulta" : ""),
     });
     setEnviando(false);
