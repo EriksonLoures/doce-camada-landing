@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatPrice, products, detalhesItem, QTD_MAX } from "../../data/site";
 import { useCart } from "../cart/useCart";
-import { useEnvioPedido, CAMPOS, dataBR } from "../cart/useEnvioPedido";
+import { useEnvioPedido, CAMPOS } from "../cart/useEnvioPedido";
 
 export function CartIcon({ className = "h-[18px] w-[18px]" }) {
   return (
@@ -187,12 +187,11 @@ export default function CartDrawer({ open, onClose }) {
                           type="date"
                           name="data"
                           data-campo="data"
-                          min={pedido.dataMin} max={pedido.dataMax}
+                          min={pedido.dataMin}
                           value={pedido.data}
                           onChange={(e) => pedido.setData(e.target.value)}
                           className={`${campo} [color-scheme:dark]`}
                         />
-                        {pedido.dataMax && <span className="mt-2 block font-figtree text-[12px] text-snow/55">Entregas e retiradas até {dataBR(pedido.dataMax)}.</span>}
                       </label>
                     )}
                     <div className="space-y-3">
