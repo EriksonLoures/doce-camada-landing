@@ -55,12 +55,12 @@ const mascaraCep = (v) => {
 export const CAMPOS = [
   { name: "nome", placeholder: "Seu nome", autoComplete: "name", erro: "Escreva seu nome." },
   { name: "whatsapp", placeholder: "Seu WhatsApp com DDD", autoComplete: "tel-national", type: "tel", inputMode: "tel", mascara: mascaraTelefone, valido: telefoneValido, erro: "Escreva seu WhatsApp com DDD, por exemplo (31) 99999-9999." },
+  { name: "cep", endereco: true, placeholder: "CEP", autoComplete: "postal-code", inputMode: "numeric", mascara: mascaraCep, valido: (v) => v.replace(/\D/g, "").length === 8, erro: "Escreva o CEP com 8 números." },
   { name: "rua", endereco: true, placeholder: "Rua ou avenida", autoComplete: "address-line1", erro: "Escreva a rua da entrega." },
   { name: "numero", endereco: true, placeholder: "Número", autoComplete: "off", inputMode: "numeric", meia: true, erro: "Escreva o número do endereço." },
   { name: "complemento", endereco: true, placeholder: "Complemento", autoComplete: "address-line2", meia: true, opcional: true },
   { name: "bairro", endereco: true, placeholder: "Bairro", autoComplete: "address-level3", meia: true, erro: "Escreva o bairro." },
   { name: "cidade", endereco: true, placeholder: "Cidade", autoComplete: "address-level2", meia: true, erro: "Escreva a cidade." },
-  { name: "cep", endereco: true, placeholder: "CEP", autoComplete: "postal-code", inputMode: "numeric", mascara: mascaraCep, valido: (v) => v.replace(/\D/g, "").length === 8, erro: "Escreva o CEP com 8 números." },
 ];
 
 const VAZIO = Object.fromEntries(CAMPOS.map((c) => [c.name, ""]));
@@ -92,11 +92,49 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
     } catch {}
   }, []);
 
+  const [cepStatus, setCepStatus] = useState(""); // "", "buscando", "ok", "erro"
+
+  // Busca rua, bairro e cidade pelo CEP (ViaCEP, grátis e sem chave).
+  // O cliente pode corrigir depois; se falhar, preenche à mão.
+  const buscarCep = async (cep) => {
+    setCepStatus("buscando");
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 6000);
+      const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`, { signal: ctrl.signal });
+      clearTimeout(t);
+      const j = await r.json();
+      if (!r.ok || j.erro) throw new Error("cep");
+      setDados((d) => ({
+        ...d,
+        rua: j.logradouro || d.rua,
+        bairro: j.bairro || d.bairro,
+        cidade: j.localidade ? `${j.localidade}${j.uf ? ` - ${j.uf}` : ""}` : d.cidade,
+      }));
+      setCepStatus("ok");
+      setTimeout(() => document.querySelector(`[data-campo="${j.logradouro ? "numero" : "rua"}"]`)?.focus(), 50);
+    } catch {
+      setCepStatus("erro");
+    }
+  };
+
   const mudar = (name, v) => {
     const campo = CAMPOS.find((c) => c.name === name);
-    setDados((d) => ({ ...d, [name]: campo.mascara ? campo.mascara(v) : v }));
+    const valor = campo.mascara ? campo.mascara(v) : v;
+    setDados((d) => ({ ...d, [name]: valor }));
     setErro("");
+    if (name === "cep") {
+      const digitos = valor.replace(/\D/g, "");
+      if (digitos.length === 8 && digitos !== dados.cep.replace(/\D/g, "")) buscarCep(digitos);
+      else if (digitos.length < 8) setCepStatus("");
+    }
   };
+
+  const cepAviso = {
+    buscando: "Buscando o endereço…",
+    ok: "Endereço encontrado. Confira e complete com o número.",
+    erro: "Não encontramos esse CEP. Preencha o endereço abaixo.",
+  }[cepStatus] || "Digite o CEP e o endereço é preenchido sozinho.";
 
   const avisar = (msg, campo) => {
     setErro(msg);
@@ -155,7 +193,7 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
   };
 
   return {
-    dados, mudar, erro, enviando, ultimoId, enviar,
+    dados, mudar, erro, enviando, ultimoId, enviar, cepAviso,
     tipo, setTipo: (v) => { setTipoState(v); setErro(""); },
     data, setData: (v) => { setDataState(v); setErro(""); },
     dataMin: dataMinima(),

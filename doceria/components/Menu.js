@@ -247,6 +247,7 @@ function Cart() {
                             <input type={c.type || "text"} name={c.name} data-campo={c.name} inputMode={c.inputMode} autoComplete={c.autoComplete}
                             placeholder={c.placeholder} aria-label={c.placeholder}
                             value={pedido.dados[c.name]} onChange={(e) => pedido.mudar(c.name, e.target.value)} />
+                            {c.name === "cep" && <small aria-live="polite" className="cart-dica">{pedido.cepAviso}</small>}
                           </div>
                         ))}
                       </div>

@@ -627,3 +627,4 @@ footer p { color: var(--muted); margin-bottom: .6rem; }
 .cart-tipo-opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); }
 .cart-tipo legend { margin-bottom: var(--space-xs); }
 .cart-form .cart-tipo legend { margin-bottom: 0; padding: 0 0 var(--space-xs); }
+.cart-campos .cart-dica { display: block; margin-top: var(--space-3xs); }
