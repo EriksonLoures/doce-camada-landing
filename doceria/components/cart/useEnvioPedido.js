@@ -88,6 +88,7 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
       nome: cliente.nome,
       whatsapp: cliente.whatsapp,
       itens: itensPlanilha(items),
+      valor: total,
       total: formatPrice(total) + (temSobConsulta ? " + itens sob consulta" : ""),
     });
     setEnviando(false);

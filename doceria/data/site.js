@@ -140,16 +140,26 @@ export const pedidoCarrinho = (itens, { natal = false, id = null, cliente = null
   return linhas.join("\n");
 };
 
-// Itens do carrinho em texto curto para a planilha, um por linha.
+// Itens do carrinho no formato da planilha de pedidos:
+// "4 un. Nome", uma linha por opção, "Valor: R$ x" (unitário), itens separados por "; ".
 export const itensPlanilha = (itens) =>
   itens
     .map((it) => {
       const p = products.find((x) => x.id === it.id);
-      const det = p ? detalhesItem(p, it.sel, it.extras) : "";
-      const valor = it.price != null ? formatPrice(it.price * it.qtd) : "sob consulta";
-      return `${it.qtd}× ${it.name}${det ? ` (${det})` : ""}: ${valor}`;
+      const linhas = [`${it.qtd > 1 ? `${it.qtd} un. ` : ""}${it.name}`];
+      if (p) {
+        p.options.filter((o) => !o.livre).forEach((o) => {
+          if (it.sel[o.label]) linhas.push(`${o.label}: ${it.sel[o.label]}`);
+        });
+        gruposLivres(p).forEach((g) => {
+          const esc = (it.extras && it.extras[g.key]) || [];
+          if (esc.length) linhas.push(`${g.msg}: ${esc.join(", ")}`);
+        });
+      }
+      linhas.push(`Valor: ${it.price != null ? formatPrice(it.price) : "sob consulta"}`);
+      return linhas.join("\n");
     })
-    .join("\n");
+    .join("; ");
 
 export const formatPrice = (v) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
