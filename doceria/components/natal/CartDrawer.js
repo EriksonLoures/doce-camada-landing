@@ -1,8 +1,9 @@
 "use client";
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { site, waLink, formatPrice, products, detalhesItem, pedidoCarrinho, QTD_MAX } from "../../data/site";
+import { site, formatPrice, products, detalhesItem, QTD_MAX } from "../../data/site";
 import { useCart } from "../cart/useCart";
+import { useEnvioPedido } from "../cart/useEnvioPedido";
 
 export function CartIcon({ className = "h-[18px] w-[18px]" }) {
   return (
@@ -16,6 +17,9 @@ export function CartIcon({ className = "h-[18px] w-[18px]" }) {
 
 const qbtn =
   "flex cursor-pointer border-0 h-8 w-8 items-center justify-center rounded-full bg-white/[.1] font-figtree text-base font-bold text-gold-200 transition-colors hover:bg-gold-300/20 disabled:cursor-default disabled:opacity-35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300";
+
+const campo =
+  "block w-full rounded-xl border border-solid border-white/15 bg-white/[.06] px-4 py-3 font-figtree text-[15px] text-snow placeholder:text-snow/40 focus:border-gold-300 focus:outline-none";
 
 export default function CartDrawer({ open, onClose }) {
   const { items, count, total, temSobConsulta, setQtd, remove, clear } = useCart();
@@ -32,7 +36,7 @@ export default function CartDrawer({ open, onClose }) {
     };
   }, [open, onClose]);
 
-  const msg = pedidoCarrinho(items, { natal: true });
+  const pedido = useEnvioPedido({ items, total, temSobConsulta, natal: true });
 
   return (
     <AnimatePresence>
@@ -116,14 +120,41 @@ export default function CartDrawer({ open, onClose }) {
                       <small className="mt-1 block font-figtree text-[11.5px] font-semibold text-gold-200/80">{site.pagamento}</small>
                     </div>
                   </div>
-                  <a
-                    href={waLink(msg)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="cta-glow flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-6 py-3.5 font-figtree text-[15px] font-bold text-pine-950 no-underline hover:from-gold-200 hover:to-gold-400"
-                  >
-                    Enviar pedido pelo WhatsApp
-                  </a>
+                  <form onSubmit={pedido.enviar} noValidate className="space-y-2.5">
+                    <p className="font-figtree text-[12.5px] text-snow/60">Para enviarmos o pedido, conte quem é você:</p>
+                    <input
+                      type="text"
+                      name="nome"
+                      autoComplete="name"
+                      placeholder="Seu nome"
+                      aria-label="Seu nome"
+                      value={pedido.nome}
+                      onChange={(e) => pedido.setNome(e.target.value)}
+                      className={campo}
+                    />
+                    <input
+                      type="tel"
+                      name="whatsapp"
+                      inputMode="tel"
+                      autoComplete="tel-national"
+                      placeholder="Seu WhatsApp com DDD"
+                      aria-label="Seu WhatsApp com DDD"
+                      value={pedido.whatsapp}
+                      onChange={(e) => pedido.setWhatsapp(e.target.value)}
+                      className={campo}
+                    />
+                    {pedido.erro && <p role="alert" className="font-figtree text-[12.5px] font-semibold text-gold-200">{pedido.erro}</p>}
+                    <button
+                      type="submit"
+                      disabled={pedido.enviando}
+                      className="cta-glow flex w-full cursor-pointer border-0 items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-6 py-3.5 font-figtree text-[15px] font-bold text-pine-950 hover:from-gold-200 hover:to-gold-400 disabled:cursor-wait disabled:opacity-70"
+                    >
+                      {pedido.enviando ? "Registrando o pedido…" : "Enviar pedido pelo WhatsApp"}
+                    </button>
+                    {pedido.ultimoId && !pedido.enviando && (
+                      <p className="text-center font-figtree text-[12.5px] text-snow/60">Pedido {pedido.ultimoId} registrado. Só falta tocar em enviar no WhatsApp.</p>
+                    )}
+                  </form>
                   <button type="button" onClick={clear} className="mt-3 w-full cursor-pointer border-0 bg-transparent p-1 font-figtree text-xs font-semibold text-snow/50 hover:text-snow">
                     Esvaziar carrinho
                   </button>

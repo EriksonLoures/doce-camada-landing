@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { site, products, categories, favoritas, waLink, priceFor, formatPrice, gruposLivres, alternar, limitarQtd, QTD_MAX, detalhesItem, pedidoCarrinho } from "../data/site";
+import { site, products, categories, favoritas, priceFor, formatPrice, gruposLivres, alternar, limitarQtd, QTD_MAX, detalhesItem } from "../data/site";
 import { useCart } from "./cart/useCart";
+import { useEnvioPedido } from "./cart/useEnvioPedido";
 
 function CartIcon({ size = 18 }) {
   return (
@@ -151,7 +152,7 @@ function Cart() {
     };
   }, [open]);
 
-  const msg = pedidoCarrinho(items);
+  const pedido = useEnvioPedido({ items, total, temSobConsulta });
 
   return (
     <>
@@ -220,9 +221,20 @@ function Cart() {
                       <small className="pay">{site.pagamento}</small>
                     </div>
                   </div>
-                  <a className="btn" href={waLink(msg)} target="_blank" rel="noopener noreferrer">
-                    <WhatsIcon /> Enviar pedido pelo WhatsApp
-                  </a>
+                  <form className="cart-form" onSubmit={pedido.enviar} noValidate>
+                    <p>Para enviarmos o pedido, conte quem é você:</p>
+                    <input type="text" name="nome" autoComplete="name" placeholder="Seu nome" aria-label="Seu nome"
+                      value={pedido.nome} onChange={(e) => pedido.setNome(e.target.value)} />
+                    <input type="tel" name="whatsapp" inputMode="tel" autoComplete="tel-national" placeholder="Seu WhatsApp com DDD" aria-label="Seu WhatsApp com DDD"
+                      value={pedido.whatsapp} onChange={(e) => pedido.setWhatsapp(e.target.value)} />
+                    {pedido.erro && <p role="alert" className="cart-erro">{pedido.erro}</p>}
+                    <button type="submit" className="btn" disabled={pedido.enviando}>
+                      <WhatsIcon /> {pedido.enviando ? "Registrando o pedido…" : "Enviar pedido pelo WhatsApp"}
+                    </button>
+                    {pedido.ultimoId && !pedido.enviando && (
+                      <p className="cart-ok">Pedido {pedido.ultimoId} registrado. Só falta tocar em enviar no WhatsApp.</p>
+                    )}
+                  </form>
                   <button type="button" className="cart-clear" onClick={clear}>Esvaziar carrinho</button>
                 </div>
               </>
