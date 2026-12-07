@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { products, categories, favoritas, priceFor, formatPrice, gruposLivres, alternar, limitarQtd, QTD_MAX, detalhesItem } from "../data/site";
 import { useCart } from "./cart/useCart";
-import { useEnvioPedido, CAMPOS, dataBR } from "./cart/useEnvioPedido";
+import { useEnvioPedido, CAMPOS } from "./cart/useEnvioPedido";
 
 function CartIcon({ size = 18 }) {
   return (
@@ -255,8 +255,7 @@ function Cart() {
                     {pedido.tipo && (
                       <label className="cart-data">
                         <span className="cart-grupo">{pedido.tipo === "entrega" ? "Data da entrega" : "Data da retirada"}</span>
-                        <input type="date" name="data" data-campo="data" min={pedido.dataMin} max={pedido.dataMax} value={pedido.data} onChange={(e) => pedido.setData(e.target.value)} />
-                        {pedido.dataMax && <small className="cart-dica">Entregas e retiradas até {dataBR(pedido.dataMax)}.</small>}
+                        <input type="date" name="data" data-campo="data" min={pedido.dataMin} value={pedido.data} onChange={(e) => pedido.setData(e.target.value)} />
                       </label>
                     )}
                     {pedido.erro && <p role="alert" className="cart-erro">{pedido.erro}</p>}
