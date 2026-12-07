@@ -4,6 +4,9 @@ export const site = {
   // WhatsApp da loja: (31) 99251-6864, com DDI 55, só dígitos.
   whatsapp: "5531992516864",
   instagram: "",
+  // Planilha Google "Pedidos Doce Camada" (Apps Script implantado como app da Web).
+  // Cada pedido enviado pelo carrinho vira uma linha e volta com um ID (DC-0001).
+  planilha: "https://script.google.com/macros/s/AKfycbw-mo1CT74BcS0ZzxGToTBOqHOwMSTxBuNNcEFq92biSezuYSxU1NCUNiID2_ci7G4p/exec",
 };
 
 export const waLink = (text) =>
@@ -91,12 +94,17 @@ export const detalhesItem = (product, sel, extras) => {
 
 // Mensagem única do carrinho para o WhatsApp, fácil de ler para quem recebe.
 // No WhatsApp, *texto* fica em negrito.
-export const pedidoCarrinho = (itens, { natal = false } = {}) => {
-  const linhas = [
+export const pedidoCarrinho = (itens, { natal = false, id = null, cliente = null } = {}) => {
+  const linhas = [];
+  if (id) linhas.push(`*Pedido ${id}*`, "");
+  linhas.push(
     natal ? "Olá, Doce Camada! 🎄" : "Olá, Doce Camada!",
     natal ? "Gostaria de fazer esta encomenda de Natal:" : "Gostaria de fazer esta encomenda:",
-    "",
-  ];
+    ""
+  );
+  if (cliente) {
+    linhas.push(`Nome: ${cliente.nome}`, `WhatsApp: ${cliente.whatsapp}`, "");
+  }
   let total = 0;
   let sobConsulta = false;
   let qtdTotal = 0;
@@ -131,6 +139,17 @@ export const pedidoCarrinho = (itens, { natal = false } = {}) => {
   linhas.push("Podem me confirmar a disponibilidade e a data de retirada? Obrigado!");
   return linhas.join("\n");
 };
+
+// Itens do carrinho em texto curto para a planilha, um por linha.
+export const itensPlanilha = (itens) =>
+  itens
+    .map((it) => {
+      const p = products.find((x) => x.id === it.id);
+      const det = p ? detalhesItem(p, it.sel, it.extras) : "";
+      const valor = it.price != null ? formatPrice(it.price * it.qtd) : "sob consulta";
+      return `${it.qtd}× ${it.name}${det ? ` (${det})` : ""}: ${valor}`;
+    })
+    .join("\n");
 
 export const formatPrice = (v) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
