@@ -4,6 +4,7 @@
 // Se a planilha falhar ou demorar, o WhatsApp abre do mesmo jeito, sem ID:
 // o pedido nunca se perde.
 import { useEffect, useState } from "react";
+import { natal } from "../../data/natal";
 import { site, waLink, formatPrice, pedidoCarrinho, itensPlanilha } from "../../data/site";
 
 const KEY = "doce-camada-cliente";
@@ -67,6 +68,8 @@ const VAZIO = Object.fromEntries(CAMPOS.map((c) => [c.name, ""]));
 // Datas em AAAA-MM-DD (formato do campo de data e da planilha).
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const dataMinima = () => { const d = new Date(); d.setDate(d.getDate() + 1); return iso(d); };
+// Último dia para entrega ou retirada: o mesmo fim das encomendas de Natal (18/12).
+export const DATA_MAXIMA = natal.prazoFim ? natal.prazoFim.slice(0, 10) : "";
 export const dataBR = (v) => v.split("-").reverse().join("/");
 
 // "R. Cristalina, 500 - Apto 2, Vale do Amanhecer, Igarapé, CEP 32620-000"
@@ -111,7 +114,10 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
     if (!tipo) return avisar("Escolha se é entrega ou retirada no local.", "tipo");
     const end = faltando(CAMPOS.filter((c) => c.endereco));
     if (end) return avisar(end.erro, end.name);
-    if (!data || data < dataMinima()) return avisar(`Escolha a data ${tipo === "entrega" ? "da entrega" : "da retirada"}, a partir de amanhã.`, "data");
+    const qual = tipo === "entrega" ? "da entrega" : "da retirada";
+    if (!data) return avisar(`Escolha a data ${qual}.`, "data");
+    if (data < dataMinima()) return avisar(`A data ${qual} precisa ser a partir de amanhã.`, "data");
+    if (DATA_MAXIMA && data > DATA_MAXIMA) return avisar(`A data ${qual} vai até ${dataBR(DATA_MAXIMA)}.`, "data");
     setErro("");
     try { window.localStorage.setItem(KEY, JSON.stringify(cliente)); } catch {}
     const endereco = tipo === "entrega" ? enderecoTexto(cliente) : "Retirada no local";
@@ -153,5 +159,6 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
     tipo, setTipo: (v) => { setTipoState(v); setErro(""); },
     data, setData: (v) => { setDataState(v); setErro(""); },
     dataMin: dataMinima(),
+    dataMax: DATA_MAXIMA || undefined,
   };
 }
