@@ -338,7 +338,6 @@ export default function NatalLanding() {
   const favoritas = byId(natal.favoritas);
   const destaques = byId(natal.destaques);
   const presentes = byId(natal.presentes);
-  const menor = Math.min(...[...favoritas, ...destaques].map((p) => priceFor(p, { Tamanho: p.options[0].choices[0] })).filter((v) => v != null));
 
   return (
     <div className="natal-page relative min-h-screen overflow-x-clip font-figtree">
@@ -413,13 +412,6 @@ export default function NatalLanding() {
                 <WhatsIcon /> Falar no WhatsApp
               </GlassButton>
             </motion.div>
-            <motion.ul variants={fadeUp} className="mt-9 flex list-none flex-wrap gap-x-6 gap-y-2 p-0 font-figtree text-sm text-snow/65">
-              {Number.isFinite(menor) && (
-                <li><strong className="text-gold-300">A partir de {formatPrice(menor)}</strong></li>
-              )}
-              <li>6 a 8 ou 10 a 15 pessoas</li>
-              <li>Feito por encomenda</li>
-            </motion.ul>
           </motion.div>
 
           {/* foto em moldura de vidro, com enfeites flutuando em volta */}
