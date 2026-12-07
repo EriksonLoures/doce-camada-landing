@@ -73,10 +73,10 @@ export const dataBR = (v) => v.split("-").reverse().join("/");
 export const enderecoTexto = (c) =>
   `${c.rua}, ${c.numero}${c.complemento ? ` - ${c.complemento}` : ""}, ${c.bairro}, ${c.cidade}, CEP ${c.cep}`;
 
-// Aviso que aparece quando o cliente escolhe Entrega.
-export const AVISO_ENTREGA = {
-  destaque: "🎁 Seu doce vai até você com todo o cuidado.",
-  texto: "Para chegar perfeito, do jeitinho que saiu da nossa cozinha, a entrega tem uma pequena taxa, calculada pelo seu endereço e confirmada no WhatsApp. Prefere economizar? A retirada no local é gratuita.",
+// Aviso que aparece abaixo da escolha entre entrega e retirada.
+export const AVISO_TIPO = {
+  entrega: "A entrega tem uma pequena taxa, que será informada no WhatsApp. Prefere economizar? A retirada no local é gratuita.",
+  retirada: "📍 R. Girassol, 400, Vila das Flores, Betim.",
 };
 
 export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) {

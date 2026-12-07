@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatPrice, products, detalhesItem, QTD_MAX } from "../../data/site";
 import { useCart } from "../cart/useCart";
-import { useEnvioPedido, CAMPOS, AVISO_ENTREGA } from "../cart/useEnvioPedido";
+import { useEnvioPedido, CAMPOS, AVISO_TIPO } from "../cart/useEnvioPedido";
 
 export function CartIcon({ className = "h-[18px] w-[18px]" }) {
   return (
@@ -156,10 +156,8 @@ export default function CartDrawer({ open, onClose }) {
                         ))}
                       </div>
                     </fieldset>
-                    {pedido.tipo === "entrega" && (
-                      <p className="mt-0 mb-6 rounded-xl border border-solid border-gold-300/25 bg-gold-300/10 px-4 py-3.5 font-figtree text-[13px] leading-relaxed text-snow/85">
-                        <strong className="font-semibold text-gold-200">{AVISO_ENTREGA.destaque}</strong> {AVISO_ENTREGA.texto}
-                      </p>
+                    {pedido.tipo && (
+                      <p className="mt-0 mb-6 rounded-xl border border-solid border-gold-300/25 bg-gold-300/10 px-4 py-3.5 font-figtree text-[13px] leading-relaxed text-snow/85">{AVISO_TIPO[pedido.tipo]}</p>
                     )}
                     {pedido.tipo === "entrega" && (
                       <div className="grid grid-cols-2 gap-3">
