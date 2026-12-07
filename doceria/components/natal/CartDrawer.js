@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatPrice, products, detalhesItem, QTD_MAX } from "../../data/site";
 import { useCart } from "../cart/useCart";
-import { useEnvioPedido, CAMPOS } from "../cart/useEnvioPedido";
+import { useEnvioPedido, CAMPOS, dataBR } from "../cart/useEnvioPedido";
 
 export function CartIcon({ className = "h-[18px] w-[18px]" }) {
   return (
@@ -19,7 +19,7 @@ const qbtn =
   "flex cursor-pointer border-0 h-8 w-8 items-center justify-center rounded-full bg-white/[.1] font-figtree text-base font-bold text-gold-200 transition-colors hover:bg-gold-300/20 disabled:cursor-default disabled:opacity-35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300";
 
 const campo =
-  "block w-full rounded-xl border border-solid border-white/15 bg-white/[.06] px-4 py-3 font-figtree text-[15px] text-snow placeholder:text-snow/40 focus:border-gold-300 focus:outline-none";
+  "block w-full rounded-xl border border-solid border-white/15 bg-white/[.06] px-4 py-3.5 font-figtree text-[15px] text-snow placeholder:text-snow/40 focus:border-gold-300 focus:outline-none";
 
 export default function CartDrawer({ open, onClose }) {
   const { items, count, total, temSobConsulta, setQtd, remove, clear } = useCart();
@@ -117,9 +117,10 @@ export default function CartDrawer({ open, onClose }) {
                     </div>
                     <strong className="gold-text font-gloock text-[2rem] font-normal">{formatPrice(total)}</strong>
                   </div>
-                  <form onSubmit={pedido.enviar} noValidate className="space-y-2.5">
-                    <p className="font-figtree text-[12.5px] text-snow/60">Para enviarmos o pedido, conte quem é você:</p>
-                    <div className="grid grid-cols-2 gap-2.5">
+                  <form onSubmit={pedido.enviar} noValidate className="space-y-6">
+                    <div>
+                    <p className="mb-3 font-figtree text-[13px] text-snow/60">Para enviarmos o pedido, conte quem é você:</p>
+                    <div className="grid grid-cols-2 gap-3">
                       {CAMPOS.filter((c) => !c.endereco).map((c) => (
                         <div key={c.name} className="col-span-2">
                           <input
@@ -137,9 +138,10 @@ export default function CartDrawer({ open, onClose }) {
                         </div>
                       ))}
                     </div>
-                    <fieldset className="m-0 border-0 p-0">
-                      <legend className="mb-2 mt-1.5 p-0 font-figtree text-[12.5px] font-semibold text-snow/75">Como você quer receber?</legend>
-                      <div className="grid grid-cols-2 gap-2.5">
+                    </div>
+                    <fieldset className="mx-0 mt-0 mb-6 min-w-0 border-0 p-0">
+                      <legend className="mb-3 p-0 font-figtree text-[13px] font-semibold text-snow/80">Como você quer receber?</legend>
+                      <div className="grid grid-cols-2 gap-3">
                         {[["entrega", "Entrega"], ["retirada", "Retirada no local"]].map(([v, t], i) => (
                           <button
                             key={v}
@@ -147,7 +149,7 @@ export default function CartDrawer({ open, onClose }) {
                             data-campo={i === 0 ? "tipo" : undefined}
                             aria-pressed={pedido.tipo === v}
                             onClick={() => pedido.setTipo(v)}
-                            className={`cursor-pointer rounded-xl border border-solid px-3 py-3 font-figtree text-[14px] font-semibold transition-colors ${pedido.tipo === v ? "border-gold-300 bg-gold-300/15 text-gold-200" : "border-white/15 bg-white/[.06] text-snow/80 hover:bg-white/10"}`}
+                            className={`cursor-pointer rounded-xl border border-solid px-3 py-3.5 font-figtree text-[14px] font-semibold transition-colors ${pedido.tipo === v ? "border-gold-300 bg-gold-300/15 text-gold-200" : "border-white/15 bg-white/[.06] text-snow/80 hover:bg-white/10"}`}
                           >
                             {pedido.tipo === v ? "✓ " : ""}{t}
                           </button>
@@ -155,8 +157,8 @@ export default function CartDrawer({ open, onClose }) {
                       </div>
                     </fieldset>
                     {pedido.tipo === "entrega" && (
-                      <div className="grid grid-cols-2 gap-2.5">
-                        <p className="col-span-2 mt-1.5 font-figtree text-[12.5px] font-semibold text-snow/75">Endereço de entrega</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <p className="col-span-2 font-figtree text-[13px] font-semibold text-snow/80">Endereço de entrega</p>
                         {CAMPOS.filter((c) => c.endereco).map((c) => (
                           <div key={c.name} className={c.meia ? "col-span-1" : "col-span-2"}>
                             <input
@@ -177,22 +179,24 @@ export default function CartDrawer({ open, onClose }) {
                     )}
                     {pedido.tipo && (
                       <label className="block">
-                        <span className="mb-2 mt-1.5 block font-figtree text-[12.5px] font-semibold text-snow/75">
+                        <span className="mb-3 block font-figtree text-[13px] font-semibold text-snow/80">
                           {pedido.tipo === "entrega" ? "Data da entrega" : "Data da retirada"}
                         </span>
                         <input
                           type="date"
                           name="data"
                           data-campo="data"
-                          min={pedido.dataMin}
+                          min={pedido.dataMin} max={pedido.dataMax}
                           value={pedido.data}
                           onChange={(e) => pedido.setData(e.target.value)}
                           className={`${campo} [color-scheme:dark]`}
                         />
+                        {pedido.dataMax && <span className="mt-2 block font-figtree text-[12px] text-snow/55">Entregas e retiradas até {dataBR(pedido.dataMax)}.</span>}
                       </label>
                     )}
+                    <div className="space-y-3">
                     {pedido.erro && <p role="alert" className="font-figtree text-[12.5px] font-semibold text-gold-200">{pedido.erro}</p>}
-                    <p className="rounded-xl bg-gold-300/10 px-3.5 py-2.5 font-figtree text-[12.5px] leading-snug text-snow/80">
+                    <p className="rounded-xl border border-solid border-gold-300/25 bg-gold-300/10 px-4 py-3.5 font-figtree text-[13px] leading-relaxed text-snow/85">
                       Ao tocar no botão abaixo, o WhatsApp abre com o seu pedido pronto. Toque em enviar no WhatsApp para confirmar a encomenda.
                     </p>
                     <button
@@ -205,6 +209,7 @@ export default function CartDrawer({ open, onClose }) {
                     {pedido.ultimoId && !pedido.enviando && (
                       <p className="text-center font-figtree text-[12.5px] text-snow/60">Pedido {pedido.ultimoId} registrado. Só falta tocar em enviar no WhatsApp.</p>
                     )}
+                    </div>
                   </form>
                   <button type="button" onClick={clear} className="mt-3 w-full cursor-pointer border-0 bg-transparent p-1 font-figtree text-xs font-semibold text-snow/50 hover:text-snow">
                     Esvaziar carrinho
