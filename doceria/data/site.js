@@ -103,7 +103,9 @@ export const pedidoCarrinho = (itens, { natal = false, id = null, cliente = null
     ""
   );
   if (cliente) {
-    linhas.push(`Nome: ${cliente.nome}`, `WhatsApp: ${cliente.whatsapp}`, "");
+    linhas.push(`Nome: ${cliente.nome}`, `WhatsApp: ${cliente.whatsapp}`);
+    if (cliente.endereco) linhas.push(`Endereço de entrega: ${cliente.endereco}`);
+    linhas.push("");
   }
   let total = 0;
   let sobConsulta = false;

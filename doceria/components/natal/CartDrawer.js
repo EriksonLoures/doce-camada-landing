@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatPrice, products, detalhesItem, QTD_MAX } from "../../data/site";
 import { useCart } from "../cart/useCart";
-import { useEnvioPedido } from "../cart/useEnvioPedido";
+import { useEnvioPedido, CAMPOS } from "../cart/useEnvioPedido";
 
 export function CartIcon({ className = "h-[18px] w-[18px]" }) {
   return (
@@ -75,8 +75,8 @@ export default function CartDrawer({ open, onClose }) {
                 </button>
               </div>
             ) : (
-              <>
-                <ul className="m-0 flex-1 list-none space-y-3 overflow-y-auto p-5">
+              <div className="flex-1 overflow-y-auto">
+                <ul className="m-0 list-none space-y-3 p-5">
                   {items.map((it) => {
                     const p = products.find((x) => x.id === it.id);
                     const det = p ? detalhesItem(p, it.sel, it.extras) : "";
@@ -119,28 +119,29 @@ export default function CartDrawer({ open, onClose }) {
                   </div>
                   <form onSubmit={pedido.enviar} noValidate className="space-y-2.5">
                     <p className="font-figtree text-[12.5px] text-snow/60">Para enviarmos o pedido, conte quem é você:</p>
-                    <input
-                      type="text"
-                      name="nome"
-                      autoComplete="name"
-                      placeholder="Seu nome"
-                      aria-label="Seu nome"
-                      value={pedido.nome}
-                      onChange={(e) => pedido.setNome(e.target.value)}
-                      className={campo}
-                    />
-                    <input
-                      type="tel"
-                      name="whatsapp"
-                      inputMode="tel"
-                      autoComplete="tel-national"
-                      placeholder="Seu WhatsApp com DDD"
-                      aria-label="Seu WhatsApp com DDD"
-                      value={pedido.whatsapp}
-                      onChange={(e) => pedido.setWhatsapp(e.target.value)}
-                      className={campo}
-                    />
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {CAMPOS.map((c) => (
+                        <div key={c.name} className={c.meia ? "col-span-1" : "col-span-2"}>
+                          {c.grupo && <p className="mb-2.5 mt-1.5 font-figtree text-[12.5px] font-semibold text-snow/75">{c.grupo}</p>}
+                          <input
+                            type={c.type || "text"}
+                            name={c.name}
+                            data-campo={c.name}
+                            inputMode={c.inputMode}
+                            autoComplete={c.autoComplete}
+                            placeholder={c.placeholder}
+                            aria-label={c.placeholder}
+                            value={pedido.dados[c.name]}
+                            onChange={(e) => pedido.mudar(c.name, e.target.value)}
+                            className={campo}
+                          />
+                        </div>
+                      ))}
+                    </div>
                     {pedido.erro && <p role="alert" className="font-figtree text-[12.5px] font-semibold text-gold-200">{pedido.erro}</p>}
+                    <p className="rounded-xl bg-gold-300/10 px-3.5 py-2.5 font-figtree text-[12.5px] leading-snug text-snow/80">
+                      Ao tocar no botão abaixo, o WhatsApp abre com o seu pedido pronto. Toque em enviar no WhatsApp para confirmar a encomenda.
+                    </p>
                     <button
                       type="submit"
                       disabled={pedido.enviando}
@@ -156,7 +157,7 @@ export default function CartDrawer({ open, onClose }) {
                     Esvaziar carrinho
                   </button>
                 </div>
-              </>
+              </div>
             )}
           </motion.aside>
         </div>

@@ -509,6 +509,11 @@ legend {
 .cart-form .btn:disabled { opacity: .7; cursor: wait; }
 .cart-form .cart-erro { color: var(--berry); font-weight: var(--fw-semibold); }
 .cart-form .cart-ok { text-align: center; }
+.cart-campos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2xs); }
+.cart-campos > div { grid-column: span 2; }
+.cart-campos > div.meia { grid-column: span 1; }
+.cart-form .cart-grupo { margin: var(--space-3xs) 0 var(--space-2xs); color: var(--choc); font-weight: var(--fw-semibold); }
+.cart-form .cart-instrucao { padding: .6rem .8rem; border-radius: var(--radius-sm); background: var(--berry-soft); color: var(--ink); line-height: 1.4; }
 
 /* Rodapé do card: preço e botão na mesma linha */
 .buy {
@@ -589,3 +594,5 @@ footer p { color: var(--muted); margin-bottom: .6rem; }
   .seg span { font-size: .8rem; padding: .45rem .25rem; }
   .price strong { font-size: 1.5rem; }
 }
+.cart-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+.cart-scroll .cart-list { flex: none; overflow: visible; }

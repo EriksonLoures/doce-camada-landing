@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { products, categories, favoritas, priceFor, formatPrice, gruposLivres, alternar, limitarQtd, QTD_MAX, detalhesItem } from "../data/site";
 import { useCart } from "./cart/useCart";
-import { useEnvioPedido } from "./cart/useEnvioPedido";
+import { useEnvioPedido, CAMPOS } from "./cart/useEnvioPedido";
 
 function CartIcon({ size = 18 }) {
   return (
@@ -183,7 +183,7 @@ function Cart() {
                 <button type="button" className="btn ghost" onClick={() => setOpen(false)}>Ver o cardápio</button>
               </div>
             ) : (
-              <>
+              <div className="cart-scroll">
                 <ul className="cart-list">
                   {items.map((it) => {
                     const p = products.find((x) => x.id === it.id);
@@ -220,11 +220,18 @@ function Cart() {
                   </div>
                   <form className="cart-form" onSubmit={pedido.enviar} noValidate>
                     <p>Para enviarmos o pedido, conte quem é você:</p>
-                    <input type="text" name="nome" autoComplete="name" placeholder="Seu nome" aria-label="Seu nome"
-                      value={pedido.nome} onChange={(e) => pedido.setNome(e.target.value)} />
-                    <input type="tel" name="whatsapp" inputMode="tel" autoComplete="tel-national" placeholder="Seu WhatsApp com DDD" aria-label="Seu WhatsApp com DDD"
-                      value={pedido.whatsapp} onChange={(e) => pedido.setWhatsapp(e.target.value)} />
+                    <div className="cart-campos">
+                      {CAMPOS.map((c) => (
+                        <div key={c.name} className={c.meia ? "meia" : undefined}>
+                          {c.grupo && <p className="cart-grupo">{c.grupo}</p>}
+                          <input type={c.type || "text"} name={c.name} data-campo={c.name} inputMode={c.inputMode} autoComplete={c.autoComplete}
+                            placeholder={c.placeholder} aria-label={c.placeholder}
+                            value={pedido.dados[c.name]} onChange={(e) => pedido.mudar(c.name, e.target.value)} />
+                        </div>
+                      ))}
+                    </div>
                     {pedido.erro && <p role="alert" className="cart-erro">{pedido.erro}</p>}
+                    <p className="cart-instrucao">Ao tocar no botão abaixo, o WhatsApp abre com o seu pedido pronto. Toque em enviar no WhatsApp para confirmar a encomenda.</p>
                     <button type="submit" className="btn" disabled={pedido.enviando}>
                       <WhatsIcon /> {pedido.enviando ? "Registrando o pedido…" : "Enviar pedido pelo WhatsApp"}
                     </button>
@@ -234,7 +241,7 @@ function Cart() {
                   </form>
                   <button type="button" className="cart-clear" onClick={clear}>Esvaziar carrinho</button>
                 </div>
-              </>
+              </div>
             )}
           </aside>
         </div>
