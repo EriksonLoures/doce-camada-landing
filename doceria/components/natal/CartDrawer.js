@@ -120,9 +120,8 @@ export default function CartDrawer({ open, onClose }) {
                   <form onSubmit={pedido.enviar} noValidate className="space-y-2.5">
                     <p className="font-figtree text-[12.5px] text-snow/60">Para enviarmos o pedido, conte quem é você:</p>
                     <div className="grid grid-cols-2 gap-2.5">
-                      {CAMPOS.map((c) => (
-                        <div key={c.name} className={c.meia ? "col-span-1" : "col-span-2"}>
-                          {c.grupo && <p className="mb-2.5 mt-1.5 font-figtree text-[12.5px] font-semibold text-snow/75">{c.grupo}</p>}
+                      {CAMPOS.filter((c) => !c.endereco).map((c) => (
+                        <div key={c.name} className="col-span-2">
                           <input
                             type={c.type || "text"}
                             name={c.name}
@@ -138,6 +137,60 @@ export default function CartDrawer({ open, onClose }) {
                         </div>
                       ))}
                     </div>
+                    <fieldset className="m-0 border-0 p-0">
+                      <legend className="mb-2 mt-1.5 p-0 font-figtree text-[12.5px] font-semibold text-snow/75">Como você quer receber?</legend>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {[["entrega", "Entrega"], ["retirada", "Retirada no local"]].map(([v, t], i) => (
+                          <button
+                            key={v}
+                            type="button"
+                            data-campo={i === 0 ? "tipo" : undefined}
+                            aria-pressed={pedido.tipo === v}
+                            onClick={() => pedido.setTipo(v)}
+                            className={`cursor-pointer rounded-xl border border-solid px-3 py-3 font-figtree text-[14px] font-semibold transition-colors ${pedido.tipo === v ? "border-gold-300 bg-gold-300/15 text-gold-200" : "border-white/15 bg-white/[.06] text-snow/80 hover:bg-white/10"}`}
+                          >
+                            {pedido.tipo === v ? "✓ " : ""}{t}
+                          </button>
+                        ))}
+                      </div>
+                    </fieldset>
+                    {pedido.tipo === "entrega" && (
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <p className="col-span-2 mt-1.5 font-figtree text-[12.5px] font-semibold text-snow/75">Endereço de entrega</p>
+                        {CAMPOS.filter((c) => c.endereco).map((c) => (
+                          <div key={c.name} className={c.meia ? "col-span-1" : "col-span-2"}>
+                            <input
+                            type={c.type || "text"}
+                            name={c.name}
+                            data-campo={c.name}
+                            inputMode={c.inputMode}
+                            autoComplete={c.autoComplete}
+                            placeholder={c.placeholder}
+                            aria-label={c.placeholder}
+                            value={pedido.dados[c.name]}
+                            onChange={(e) => pedido.mudar(c.name, e.target.value)}
+                            className={campo}
+                          />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {pedido.tipo && (
+                      <label className="block">
+                        <span className="mb-2 mt-1.5 block font-figtree text-[12.5px] font-semibold text-snow/75">
+                          {pedido.tipo === "entrega" ? "Data da entrega" : "Data da retirada"}
+                        </span>
+                        <input
+                          type="date"
+                          name="data"
+                          data-campo="data"
+                          min={pedido.dataMin}
+                          value={pedido.data}
+                          onChange={(e) => pedido.setData(e.target.value)}
+                          className={`${campo} [color-scheme:dark]`}
+                        />
+                      </label>
+                    )}
                     {pedido.erro && <p role="alert" className="font-figtree text-[12.5px] font-semibold text-gold-200">{pedido.erro}</p>}
                     <p className="rounded-xl bg-gold-300/10 px-3.5 py-2.5 font-figtree text-[12.5px] leading-snug text-snow/80">
                       Ao tocar no botão abaixo, o WhatsApp abre com o seu pedido pronto. Toque em enviar no WhatsApp para confirmar a encomenda.

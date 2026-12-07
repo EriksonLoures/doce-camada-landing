@@ -221,15 +221,40 @@ function Cart() {
                   <form className="cart-form" onSubmit={pedido.enviar} noValidate>
                     <p>Para enviarmos o pedido, conte quem é você:</p>
                     <div className="cart-campos">
-                      {CAMPOS.map((c) => (
-                        <div key={c.name} className={c.meia ? "meia" : undefined}>
-                          {c.grupo && <p className="cart-grupo">{c.grupo}</p>}
+                      {CAMPOS.filter((c) => !c.endereco).map((c) => (
+                        <div key={c.name}>
                           <input type={c.type || "text"} name={c.name} data-campo={c.name} inputMode={c.inputMode} autoComplete={c.autoComplete}
                             placeholder={c.placeholder} aria-label={c.placeholder}
                             value={pedido.dados[c.name]} onChange={(e) => pedido.mudar(c.name, e.target.value)} />
                         </div>
                       ))}
                     </div>
+                    <fieldset className="cart-tipo">
+                      <legend className="cart-grupo">Como você quer receber?</legend>
+                      {[["entrega", "Entrega"], ["retirada", "Retirada no local"]].map(([v, t], i) => (
+                        <button key={v} type="button" data-campo={i === 0 ? "tipo" : undefined} aria-pressed={pedido.tipo === v} onClick={() => pedido.setTipo(v)}>
+                          {pedido.tipo === v ? "✓ " : ""}{t}
+                        </button>
+                      ))}
+                    </fieldset>
+                    {pedido.tipo === "entrega" && (
+                      <div className="cart-campos">
+                        <p className="cart-grupo">Endereço de entrega</p>
+                        {CAMPOS.filter((c) => c.endereco).map((c) => (
+                          <div key={c.name} className={c.meia ? "meia" : undefined}>
+                            <input type={c.type || "text"} name={c.name} data-campo={c.name} inputMode={c.inputMode} autoComplete={c.autoComplete}
+                            placeholder={c.placeholder} aria-label={c.placeholder}
+                            value={pedido.dados[c.name]} onChange={(e) => pedido.mudar(c.name, e.target.value)} />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {pedido.tipo && (
+                      <label className="cart-data">
+                        <span className="cart-grupo">{pedido.tipo === "entrega" ? "Data da entrega" : "Data da retirada"}</span>
+                        <input type="date" name="data" data-campo="data" min={pedido.dataMin} value={pedido.data} onChange={(e) => pedido.setData(e.target.value)} />
+                      </label>
+                    )}
                     {pedido.erro && <p role="alert" className="cart-erro">{pedido.erro}</p>}
                     <p className="cart-instrucao">Ao tocar no botão abaixo, o WhatsApp abre com o seu pedido pronto. Toque em enviar no WhatsApp para confirmar a encomenda.</p>
                     <button type="submit" className="btn" disabled={pedido.enviando}>

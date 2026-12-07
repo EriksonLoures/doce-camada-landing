@@ -54,15 +54,20 @@ const mascaraCep = (v) => {
 export const CAMPOS = [
   { name: "nome", placeholder: "Seu nome", autoComplete: "name", erro: "Escreva seu nome." },
   { name: "whatsapp", placeholder: "Seu WhatsApp com DDD", autoComplete: "tel-national", type: "tel", inputMode: "tel", mascara: mascaraTelefone, valido: telefoneValido, erro: "Escreva seu WhatsApp com DDD, por exemplo (31) 99999-9999." },
-  { name: "rua", placeholder: "Rua ou avenida", autoComplete: "address-line1", grupo: "Endereço de entrega", erro: "Escreva a rua da entrega." },
-  { name: "numero", placeholder: "Número", autoComplete: "off", inputMode: "numeric", meia: true, erro: "Escreva o número do endereço." },
-  { name: "complemento", placeholder: "Complemento (opcional)", autoComplete: "address-line2", meia: true, opcional: true },
-  { name: "bairro", placeholder: "Bairro", autoComplete: "address-level3", meia: true, erro: "Escreva o bairro." },
-  { name: "cidade", placeholder: "Cidade", autoComplete: "address-level2", meia: true, erro: "Escreva a cidade." },
-  { name: "cep", placeholder: "CEP", autoComplete: "postal-code", inputMode: "numeric", mascara: mascaraCep, valido: (v) => v.replace(/\D/g, "").length === 8, erro: "Escreva o CEP com 8 números." },
+  { name: "rua", endereco: true, placeholder: "Rua ou avenida", autoComplete: "address-line1", erro: "Escreva a rua da entrega." },
+  { name: "numero", endereco: true, placeholder: "Número", autoComplete: "off", inputMode: "numeric", meia: true, erro: "Escreva o número do endereço." },
+  { name: "complemento", endereco: true, placeholder: "Complemento", autoComplete: "address-line2", meia: true, opcional: true },
+  { name: "bairro", endereco: true, placeholder: "Bairro", autoComplete: "address-level3", meia: true, erro: "Escreva o bairro." },
+  { name: "cidade", endereco: true, placeholder: "Cidade", autoComplete: "address-level2", meia: true, erro: "Escreva a cidade." },
+  { name: "cep", endereco: true, placeholder: "CEP", autoComplete: "postal-code", inputMode: "numeric", mascara: mascaraCep, valido: (v) => v.replace(/\D/g, "").length === 8, erro: "Escreva o CEP com 8 números." },
 ];
 
 const VAZIO = Object.fromEntries(CAMPOS.map((c) => [c.name, ""]));
+
+// Datas em AAAA-MM-DD (formato do campo de data e da planilha).
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export const dataMinima = () => { const d = new Date(); d.setDate(d.getDate() + 1); return iso(d); };
+export const dataBR = (v) => v.split("-").reverse().join("/");
 
 // "R. Cristalina, 500 - Apto 2, Vale do Amanhecer, Igarapé, CEP 32620-000"
 export const enderecoTexto = (c) =>
@@ -70,6 +75,8 @@ export const enderecoTexto = (c) =>
 
 export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) {
   const [dados, setDados] = useState(VAZIO);
+  const [tipo, setTipoState] = useState(""); // "entrega" ou "retirada": nada vem marcado
+  const [data, setDataState] = useState("");
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [ultimoId, setUltimoId] = useState(null);
@@ -88,19 +95,26 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
     setErro("");
   };
 
+  const avisar = (msg, campo) => {
+    setErro(msg);
+    document.querySelector(`[data-campo="${campo}"]`)?.focus();
+  };
+
   const enviar = async (e) => {
     e?.preventDefault();
     if (enviando || items.length === 0) return;
     const cliente = Object.fromEntries(CAMPOS.map((c) => [c.name, dados[c.name].trim().replace(/\s+/g, " ")]));
-    const faltando = CAMPOS.find((c) => !c.opcional && (c.valido ? !c.valido(cliente[c.name]) : cliente[c.name].length < (c.name === "nome" ? 2 : 1)));
-    if (faltando) {
-      setErro(faltando.erro);
-      document.querySelector(`[data-campo="${faltando.name}"]`)?.focus();
-      return;
-    }
+    const pede = (c) => !c.endereco || tipo === "entrega";
+    const faltando = (lista) => lista.find((c) => pede(c) && !c.opcional && (c.valido ? !c.valido(cliente[c.name]) : cliente[c.name].length < (c.name === "nome" ? 2 : 1)));
+    const pessoais = faltando(CAMPOS.filter((c) => !c.endereco));
+    if (pessoais) return avisar(pessoais.erro, pessoais.name);
+    if (!tipo) return avisar("Escolha se é entrega ou retirada no local.", "tipo");
+    const end = faltando(CAMPOS.filter((c) => c.endereco));
+    if (end) return avisar(end.erro, end.name);
+    if (!data || data < dataMinima()) return avisar(`Escolha a data ${tipo === "entrega" ? "da entrega" : "da retirada"}, a partir de amanhã.`, "data");
     setErro("");
     try { window.localStorage.setItem(KEY, JSON.stringify(cliente)); } catch {}
-    const endereco = enderecoTexto(cliente);
+    const endereco = tipo === "entrega" ? enderecoTexto(cliente) : "Retirada no local";
 
     // No computador, abre a aba já no toque: depois da espera o navegador bloquearia.
     // No celular, fica na mesma aba e vai para o WhatsApp depois: uma aba nova
@@ -121,6 +135,7 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
       nome: cliente.nome,
       whatsapp: cliente.whatsapp,
       endereco,
+      dataEntrega: data,
       itens: itensPlanilha(items),
       valor: total,
       total: formatPrice(total) + (temSobConsulta ? " + itens sob consulta" : ""),
@@ -128,10 +143,15 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
     setEnviando(false);
     setUltimoId(id);
 
-    const url = waLink(pedidoCarrinho(items, { natal, id, cliente: { nome: cliente.nome, whatsapp: cliente.whatsapp, endereco } }));
+    const url = waLink(pedidoCarrinho(items, { natal, id, cliente: { nome: cliente.nome, whatsapp: cliente.whatsapp, tipo, data: dataBR(data), endereco: tipo === "entrega" ? endereco : null } }));
     if (aba && !aba.closed) aba.location.href = url;
     else window.location.href = url;
   };
 
-  return { dados, mudar, erro, enviando, ultimoId, enviar };
+  return {
+    dados, mudar, erro, enviando, ultimoId, enviar,
+    tipo, setTipo: (v) => { setTipoState(v); setErro(""); },
+    data, setData: (v) => { setDataState(v); setErro(""); },
+    dataMin: dataMinima(),
+  };
 }
