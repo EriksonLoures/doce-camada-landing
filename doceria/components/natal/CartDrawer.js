@@ -173,6 +173,7 @@ export default function CartDrawer({ open, onClose }) {
                             onChange={(e) => pedido.mudar(c.name, e.target.value)}
                             className={campo}
                           />
+                            {c.name === "cep" && <span aria-live="polite" className="mt-2 block font-figtree text-[12px] text-snow/55">{pedido.cepAviso}</span>}
                           </div>
                         ))}
                       </div>
