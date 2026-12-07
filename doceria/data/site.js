@@ -103,7 +103,11 @@ export const pedidoCarrinho = (itens, { natal = false, id = null, cliente = null
     ""
   );
   if (cliente) {
-    linhas.push(`Nome: ${cliente.nome}`, `WhatsApp: ${cliente.whatsapp}`, "");
+    linhas.push(`Nome: ${cliente.nome}`, `WhatsApp: ${cliente.whatsapp}`);
+    if (cliente.tipo === "retirada") linhas.push(`Retirada no local em ${cliente.data}`);
+    if (cliente.tipo === "entrega") linhas.push(`Entrega em ${cliente.data}`);
+    if (cliente.endereco) linhas.push(`Endereço de entrega: ${cliente.endereco}`);
+    linhas.push("");
   }
   let total = 0;
   let sobConsulta = false;
@@ -136,7 +140,11 @@ export const pedidoCarrinho = (itens, { natal = false, id = null, cliente = null
   linhas.push(`*Total do pedido: ${formatPrice(total)}*`);
   linhas.push(`${qtdTotal} ${qtdTotal === 1 ? "item" : "itens"}${sobConsulta ? ", com itens sob consulta" : ""}`);
   linhas.push("");
-  linhas.push("Podem me confirmar a disponibilidade e a data de retirada? Obrigado!");
+  linhas.push(
+    cliente && cliente.data
+      ? "Podem me confirmar a disponibilidade para essa data? Obrigado!"
+      : "Podem me confirmar a disponibilidade e a data de retirada? Obrigado!"
+  );
   return linhas.join("\n");
 };
 

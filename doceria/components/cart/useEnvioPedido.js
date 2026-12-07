@@ -44,30 +44,77 @@ async function registrar(dados) {
   }
 }
 
+// CEP 00000-000 enquanto a pessoa digita.
+const mascaraCep = (v) => {
+  const d = v.replace(/\D/g, "").slice(0, 8);
+  return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+};
+
+// Campos do carrinho, na ordem da tela. `meia` = metade da largura, lado a lado.
+export const CAMPOS = [
+  { name: "nome", placeholder: "Seu nome", autoComplete: "name", erro: "Escreva seu nome." },
+  { name: "whatsapp", placeholder: "Seu WhatsApp com DDD", autoComplete: "tel-national", type: "tel", inputMode: "tel", mascara: mascaraTelefone, valido: telefoneValido, erro: "Escreva seu WhatsApp com DDD, por exemplo (31) 99999-9999." },
+  { name: "rua", endereco: true, placeholder: "Rua ou avenida", autoComplete: "address-line1", erro: "Escreva a rua da entrega." },
+  { name: "numero", endereco: true, placeholder: "Número", autoComplete: "off", inputMode: "numeric", meia: true, erro: "Escreva o número do endereço." },
+  { name: "complemento", endereco: true, placeholder: "Complemento", autoComplete: "address-line2", meia: true, opcional: true },
+  { name: "bairro", endereco: true, placeholder: "Bairro", autoComplete: "address-level3", meia: true, erro: "Escreva o bairro." },
+  { name: "cidade", endereco: true, placeholder: "Cidade", autoComplete: "address-level2", meia: true, erro: "Escreva a cidade." },
+  { name: "cep", endereco: true, placeholder: "CEP", autoComplete: "postal-code", inputMode: "numeric", mascara: mascaraCep, valido: (v) => v.replace(/\D/g, "").length === 8, erro: "Escreva o CEP com 8 números." },
+];
+
+const VAZIO = Object.fromEntries(CAMPOS.map((c) => [c.name, ""]));
+
+// Datas em AAAA-MM-DD (formato do campo de data e da planilha).
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export const dataMinima = () => { const d = new Date(); d.setDate(d.getDate() + 1); return iso(d); };
+export const dataBR = (v) => v.split("-").reverse().join("/");
+
+// "R. Cristalina, 500 - Apto 2, Vale do Amanhecer, Igarapé, CEP 32620-000"
+export const enderecoTexto = (c) =>
+  `${c.rua}, ${c.numero}${c.complemento ? ` - ${c.complemento}` : ""}, ${c.bairro}, ${c.cidade}, CEP ${c.cep}`;
+
 export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) {
-  const [nome, setNome] = useState("");
-  const [whatsapp, setWhatsapp] = useState("");
+  const [dados, setDados] = useState(VAZIO);
+  const [tipo, setTipoState] = useState(""); // "entrega" ou "retirada": nada vem marcado
+  const [data, setDataState] = useState("");
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [ultimoId, setUltimoId] = useState(null);
 
-  // Lembra o nome e o telefone para a próxima encomenda.
+  // Lembra nome, telefone e endereço para a próxima encomenda.
   useEffect(() => {
     try {
       const c = JSON.parse(window.localStorage.getItem(KEY) || "{}");
-      if (c.nome) setNome(c.nome);
-      if (c.whatsapp) setWhatsapp(c.whatsapp);
+      setDados((d) => ({ ...d, ...Object.fromEntries(CAMPOS.filter((f) => typeof c[f.name] === "string").map((f) => [f.name, c[f.name]])) }));
     } catch {}
   }, []);
+
+  const mudar = (name, v) => {
+    const campo = CAMPOS.find((c) => c.name === name);
+    setDados((d) => ({ ...d, [name]: campo.mascara ? campo.mascara(v) : v }));
+    setErro("");
+  };
+
+  const avisar = (msg, campo) => {
+    setErro(msg);
+    document.querySelector(`[data-campo="${campo}"]`)?.focus();
+  };
 
   const enviar = async (e) => {
     e?.preventDefault();
     if (enviando || items.length === 0) return;
-    const cliente = { nome: nome.trim().replace(/\s+/g, " "), whatsapp: whatsapp.trim() };
-    if (cliente.nome.length < 2) return setErro("Escreva seu nome para enviarmos o pedido.");
-    if (!telefoneValido(cliente.whatsapp)) return setErro("Escreva seu WhatsApp com DDD, por exemplo (31) 99999-9999.");
+    const cliente = Object.fromEntries(CAMPOS.map((c) => [c.name, dados[c.name].trim().replace(/\s+/g, " ")]));
+    const pede = (c) => !c.endereco || tipo === "entrega";
+    const faltando = (lista) => lista.find((c) => pede(c) && !c.opcional && (c.valido ? !c.valido(cliente[c.name]) : cliente[c.name].length < (c.name === "nome" ? 2 : 1)));
+    const pessoais = faltando(CAMPOS.filter((c) => !c.endereco));
+    if (pessoais) return avisar(pessoais.erro, pessoais.name);
+    if (!tipo) return avisar("Escolha se é entrega ou retirada no local.", "tipo");
+    const end = faltando(CAMPOS.filter((c) => c.endereco));
+    if (end) return avisar(end.erro, end.name);
+    if (!data || data < dataMinima()) return avisar(`Escolha a data ${tipo === "entrega" ? "da entrega" : "da retirada"}, a partir de amanhã.`, "data");
     setErro("");
     try { window.localStorage.setItem(KEY, JSON.stringify(cliente)); } catch {}
+    const endereco = tipo === "entrega" ? enderecoTexto(cliente) : "Retirada no local";
 
     // No computador, abre a aba já no toque: depois da espera o navegador bloquearia.
     // No celular, fica na mesma aba e vai para o WhatsApp depois: uma aba nova
@@ -87,6 +134,8 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
     const id = await registrar({
       nome: cliente.nome,
       whatsapp: cliente.whatsapp,
+      endereco,
+      dataEntrega: data,
       itens: itensPlanilha(items),
       valor: total,
       total: formatPrice(total) + (temSobConsulta ? " + itens sob consulta" : ""),
@@ -94,19 +143,15 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
     setEnviando(false);
     setUltimoId(id);
 
-    const url = waLink(pedidoCarrinho(items, { natal, id, cliente }));
+    const url = waLink(pedidoCarrinho(items, { natal, id, cliente: { nome: cliente.nome, whatsapp: cliente.whatsapp, tipo, data: dataBR(data), endereco: tipo === "entrega" ? endereco : null } }));
     if (aba && !aba.closed) aba.location.href = url;
     else window.location.href = url;
   };
 
   return {
-    nome,
-    whatsapp,
-    setNome: (v) => { setNome(v); setErro(""); },
-    setWhatsapp: (v) => { setWhatsapp(mascaraTelefone(v)); setErro(""); },
-    erro,
-    enviando,
-    ultimoId,
-    enviar,
+    dados, mudar, erro, enviando, ultimoId, enviar,
+    tipo, setTipo: (v) => { setTipoState(v); setErro(""); },
+    data, setData: (v) => { setDataState(v); setErro(""); },
+    dataMin: dataMinima(),
   };
 }
