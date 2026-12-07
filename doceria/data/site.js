@@ -6,7 +6,7 @@ export const site = {
   instagram: "",
   // Planilha Google "Pedidos Doce Camada" (Apps Script implantado como app da Web).
   // Cada pedido enviado pelo carrinho vira uma linha e volta com um ID (DC-0001).
-  planilha: "https://script.google.com/macros/s/AKfycbw-mo1CT74BcS0ZzxGToTBOqHOwMSTxBuNNcEFq92biSezuYSxU1NCUNiID2_ci7G4p/exec",
+  planilha: "https://script.google.com/macros/s/AKfycbzMPGMCejbbl-6NlSqKX5kJlPnaIpXHa8Aws-f7j7DIy58lAMhtfiXfP_mXvf60g1a25w/exec",
 };
 
 export const waLink = (text) =>
