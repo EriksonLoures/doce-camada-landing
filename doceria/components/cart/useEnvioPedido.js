@@ -68,15 +68,38 @@ const VAZIO = Object.fromEntries(CAMPOS.map((c) => [c.name, ""]));
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const dataMinima = () => { const d = new Date(); d.setDate(d.getDate() + 1); return iso(d); };
 export const dataBR = (v) => v.split("-").reverse().join("/");
+// Data sempre digitada como dd/mm/aaaa (o campo nativo muda de formato conforme o aparelho).
+export const mascaraData = (v) => {
+  const d = v.replace(/\D/g, "").slice(0, 8);
+  if (d.length <= 2) return d;
+  if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`;
+  return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
+};
+// "dd/mm/aaaa" -> "aaaa-mm-dd", ou "" se a data não existe.
+export const dataIso = (v) => {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);
+  if (!m) return "";
+  const [, dd, mm, aa] = m;
+  const d = new Date(Number(aa), Number(mm) - 1, Number(dd));
+  if (d.getFullYear() !== Number(aa) || d.getMonth() !== Number(mm) - 1 || d.getDate() !== Number(dd)) return "";
+  return `${aa}-${mm}-${dd}`;
+};
 
 // "R. Cristalina, 500 - Apto 2, Vale do Amanhecer, Igarapé, CEP 32620-000"
 export const enderecoTexto = (c) =>
   `${c.rua}, ${c.numero}${c.complemento ? ` - ${c.complemento}` : ""}, ${c.bairro}, ${c.cidade}, CEP ${c.cep}`;
 
+// Aviso que aparece abaixo da escolha entre entrega e retirada.
+export const AVISO_TIPO = {
+  entrega: "A entrega tem uma pequena taxa, que será informada no WhatsApp. Prefere economizar? A retirada no local é gratuita.",
+  retirada: "📍 R. Girassol, 400, Vila das Flores, Betim.",
+};
+
 export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) {
   const [dados, setDados] = useState(VAZIO);
   const [tipo, setTipoState] = useState(""); // "entrega" ou "retirada": nada vem marcado
-  const [data, setDataState] = useState("");
+  const [dataTexto, setDataTexto] = useState("");
+  const data = dataIso(dataTexto);
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [ultimoId, setUltimoId] = useState(null);
@@ -150,7 +173,8 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
     const end = faltando(CAMPOS.filter((c) => c.endereco));
     if (end) return avisar(end.erro, end.name);
     const qual = tipo === "entrega" ? "da entrega" : "da retirada";
-    if (!data) return avisar(`Escolha a data ${qual}.`, "data");
+    if (!dataTexto) return avisar(`Escreva a data ${qual} (dd/mm/aaaa).`, "data");
+    if (!data) return avisar(`Escreva a data ${qual} no formato dd/mm/aaaa, por exemplo 20/12/2026.`, "data");
     if (data < dataMinima()) return avisar(`A data ${qual} precisa ser a partir de amanhã.`, "data");
     setErro("");
     try { window.localStorage.setItem(KEY, JSON.stringify(cliente)); } catch {}
@@ -191,7 +215,7 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
   return {
     dados, mudar, erro, enviando, ultimoId, enviar, cepAviso,
     tipo, setTipo: (v) => { setTipoState(v); setErro(""); },
-    data, setData: (v) => { setDataState(v); setErro(""); },
+    data, dataTexto, setData: (v) => { setDataTexto(mascaraData(v)); setErro(""); },
     dataMin: dataMinima(),
   };
 }

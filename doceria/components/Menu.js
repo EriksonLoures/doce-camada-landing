@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { products, categories, favoritas, priceFor, formatPrice, gruposLivres, alternar, limitarQtd, QTD_MAX, detalhesItem } from "../data/site";
 import { useCart } from "./cart/useCart";
-import { useEnvioPedido, CAMPOS } from "./cart/useEnvioPedido";
+import { useEnvioPedido, CAMPOS, AVISO_TIPO } from "./cart/useEnvioPedido";
 
 function CartIcon({ size = 18 }) {
   return (
@@ -239,6 +239,9 @@ function Cart() {
                         ))}
                       </div>
                     </fieldset>
+                    {pedido.tipo && (
+                      <p className="cart-aviso-entrega">{AVISO_TIPO[pedido.tipo]}</p>
+                    )}
                     {pedido.tipo === "entrega" && (
                       <div className="cart-campos">
                         <p className="cart-grupo">Endereço de entrega</p>
@@ -255,7 +258,7 @@ function Cart() {
                     {pedido.tipo && (
                       <label className="cart-data">
                         <span className="cart-grupo">{pedido.tipo === "entrega" ? "Data da entrega" : "Data da retirada"}</span>
-                        <input type="date" name="data" data-campo="data" min={pedido.dataMin} value={pedido.data} onChange={(e) => pedido.setData(e.target.value)} />
+                        <input type="text" name="data" data-campo="data" inputMode="numeric" placeholder="dd/mm/aaaa" maxLength={10} autoComplete="off" value={pedido.dataTexto} onChange={(e) => pedido.setData(e.target.value)} />
                       </label>
                     )}
                     {pedido.erro && <p role="alert" className="cart-erro">{pedido.erro}</p>}
