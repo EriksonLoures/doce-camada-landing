@@ -621,7 +621,6 @@ footer p { color: var(--muted); margin-bottom: .6rem; }
 .cart-dica { color: var(--muted); font-size: .78rem; margin-top: calc(var(--space-3xs) - var(--space-xs)); }
 .cart-form .cart-instrucao { padding: .85rem 1rem; line-height: var(--lh-body); font-size: .85rem; border: 1px solid #f6cdd3; }
 .cart-form .cart-erro + .cart-instrucao,
-.cart-form .cart-instrucao + .btn,
 .cart-form .btn + .cart-ok { margin-top: calc(var(--space-xs) - var(--space-md)); }
 .cart-tipo { display: block; }
 .cart-tipo-opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); }

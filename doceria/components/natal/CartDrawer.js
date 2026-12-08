@@ -187,19 +187,22 @@ export default function CartDrawer({ open, onClose }) {
                           {pedido.tipo === "entrega" ? "Data da entrega" : "Data da retirada"}
                         </span>
                         <input
-                          type="date"
+                          type="text"
                           name="data"
                           data-campo="data"
-                          min={pedido.dataMin}
-                          value={pedido.data}
+                          inputMode="numeric"
+                          placeholder="dd/mm/aaaa"
+                          maxLength={10}
+                          autoComplete="off"
+                          value={pedido.dataTexto}
                           onChange={(e) => pedido.setData(e.target.value)}
-                          className={`${campo} [color-scheme:dark]`}
+                          className={campo}
                         />
                       </label>
                     )}
                     <div className="space-y-3">
                     {pedido.erro && <p role="alert" className="font-figtree text-[12.5px] font-semibold text-gold-200">{pedido.erro}</p>}
-                    <p className="rounded-xl border border-solid border-gold-300/25 bg-gold-300/10 px-4 py-3.5 font-figtree text-[13px] leading-relaxed text-snow/85">
+                    <p className="mt-0 mb-5 rounded-xl border border-solid border-gold-300/25 bg-gold-300/10 px-4 py-3.5 font-figtree text-[13px] leading-relaxed text-snow/85">
                       Ao tocar no botão abaixo, o WhatsApp abre com o seu pedido pronto. Toque em enviar no WhatsApp para confirmar a encomenda.
                     </p>
                     <button

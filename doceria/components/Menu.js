@@ -258,7 +258,7 @@ function Cart() {
                     {pedido.tipo && (
                       <label className="cart-data">
                         <span className="cart-grupo">{pedido.tipo === "entrega" ? "Data da entrega" : "Data da retirada"}</span>
-                        <input type="date" name="data" data-campo="data" min={pedido.dataMin} value={pedido.data} onChange={(e) => pedido.setData(e.target.value)} />
+                        <input type="text" name="data" data-campo="data" inputMode="numeric" placeholder="dd/mm/aaaa" maxLength={10} autoComplete="off" value={pedido.dataTexto} onChange={(e) => pedido.setData(e.target.value)} />
                       </label>
                     )}
                     {pedido.erro && <p role="alert" className="cart-erro">{pedido.erro}</p>}
