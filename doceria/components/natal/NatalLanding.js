@@ -29,7 +29,7 @@ function GoldButton({ href, children, external, className = "" }) {
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.97 }}
-      className={`cta-glow inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-6 py-3.5 font-figtree text-[15px] font-bold text-pine-950 no-underline shadow-[0_8px_24px_-10px_rgb(227_184_100/.7)] hover:from-gold-200 hover:to-gold-400 ${className}`}
+      className={`cta-glow inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-5 py-3.5 font-figtree text-[14px] font-bold text-pine-950 no-underline min-[360px]:px-6 min-[360px]:text-[15px] shadow-[0_8px_24px_-10px_rgb(227_184_100/.7)] hover:from-gold-200 hover:to-gold-400 ${className}`}
     >
       {children}
     </motion.a>
@@ -44,7 +44,7 @@ function GlassButton({ href, children, external, className = "" }) {
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.97 }}
-      className={`cta-ghost inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[.07] px-6 py-3.5 font-figtree text-[15px] font-semibold text-snow no-underline backdrop-blur-md transition-[box-shadow,background-color] duration-300 hover:bg-white/[.12] ${className}`}
+      className={`cta-ghost inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[.07] px-5 py-3.5 font-figtree text-[14px] font-semibold min-[360px]:px-6 min-[360px]:text-[15px] text-snow no-underline backdrop-blur-md transition-[box-shadow,background-color] duration-300 hover:bg-white/[.12] ${className}`}
     >
       {children}
     </motion.a>
@@ -146,7 +146,7 @@ function ProductCard({ p, index, featured = false, className = "" }) {
       whileHover={{ y: -6 }}
       className={`group relative flex flex-col overflow-hidden rounded-[28px] border bg-white/[.06] shadow-[0_30px_60px_-30px_rgb(0_0_0/.8)] backdrop-blur-xl transition-[border-color] duration-300 hover:border-gold-300/60 ${featured ? "border-gold-300/40 ring-1 ring-gold-300/15" : "border-white/15"} ${className}`}
     >
-      <div className={`relative overflow-hidden aspect-[4/3]`}>
+      <div className="relative aspect-[16/10] overflow-hidden">
         {p.image && (
           <img
             src={p.image}
@@ -164,30 +164,28 @@ function ProductCard({ p, index, featured = false, className = "" }) {
         )}
       </div>
 
-      <div className={`flex flex-1 flex-col gap-4 p-5 md:p-6`}>
-        <h3 className={`font-gloock leading-tight text-snow text-[1.55rem]`}>{p.name}</h3>
+      <div className="flex flex-1 flex-col gap-3 p-4 md:p-5">
+        <div>
+          <h3 className="font-gloock text-[1.3rem] leading-tight text-snow">{p.name}</h3>
+          {p.layers.length > 0 && (
+            <p className="mt-1.5 font-figtree text-[13px] leading-snug text-snow/60">
+              <span className="sr-only">Camadas: </span>
+              {p.layers.join(" · ")}
+            </p>
+          )}
+        </div>
 
-        {p.layers.length > 0 && (
-          <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="Camadas">
-            {p.layers.map((l) => (
-              <li key={l} className="rounded-full border border-gold-300/20 bg-gold-300/[.08] px-2.5 py-1 font-figtree text-[12.5px] text-gold-200/90">
-                {l}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2.5">
           {p.options.filter((o) => !o.livre).map((o) => (
-            <fieldset key={o.label} className="m-0 border-0 p-0">
-              <legend className="mb-1.5 p-0 font-figtree text-[11px] font-bold tracking-[.02em] text-snow/55">{o.label}</legend>
+            <div key={o.label} role="radiogroup" aria-label={o.label} className="grid grid-cols-[4.75rem_1fr] items-center gap-2">
+              <span className="font-figtree text-[11px] font-bold tracking-[.02em] text-snow/55">{o.label}</span>
               <div className="grid gap-1 rounded-full bg-black/25 p-1" style={{ gridTemplateColumns: `repeat(${o.choices.length}, minmax(0, 1fr))` }}>
                 {o.choices.map((c) => {
                   const on = sel[o.label] === c;
                   return (
                     <label
                       key={c}
-                      className={`relative cursor-pointer rounded-full px-2 py-2 text-center font-figtree text-[13px] font-semibold leading-tight transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-300 ${on ? "text-pine-950" : "text-snow/75 hover:text-snow"}`}
+                      className={`relative cursor-pointer rounded-full px-1.5 py-1.5 text-center font-figtree text-[12.5px] font-semibold leading-tight transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-300 ${on ? "text-pine-950" : "text-snow/75 hover:text-snow"}`}
                     >
                       <input
                         type="radio"
@@ -208,23 +206,21 @@ function ProductCard({ p, index, featured = false, className = "" }) {
                   );
                 })}
               </div>
-            </fieldset>
+            </div>
           ))}
 
           {grupos.map((g) => {
             const atuais = extras[g.key] || [];
             return (
-              <fieldset key={g.key} className="m-0 border-0 p-0">
-                <legend className="mb-1.5 p-0 font-figtree text-[11px] font-bold tracking-[.02em] text-snow/55">
-                  {g.unica ? `${g.label}: escolha uma` : g.label}
-                </legend>
+              <div key={g.key} role="group" aria-label={g.unica ? `${g.label}: escolha uma` : g.label} className="grid grid-cols-[4.75rem_1fr] items-center gap-2">
+                <span className="font-figtree text-[11px] font-bold leading-tight tracking-[.02em] text-snow/55">{g.label}</span>
                 <div className="flex flex-wrap gap-1.5">
                   {g.choices.map((c) => {
                     const on = atuais.includes(c);
                     return (
                       <label
                         key={c}
-                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-figtree text-[12.5px] font-semibold transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-300 ${on ? "border-transparent bg-gradient-to-b from-gold-200 to-gold-400 text-pine-950" : "border-dashed border-gold-300/50 bg-transparent text-gold-200 hover:bg-gold-300/10"}`}
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 font-figtree text-[12.5px] font-semibold transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-300 ${on ? "border-transparent bg-gradient-to-b from-gold-200 to-gold-400 text-pine-950" : "border-dashed border-gold-300/50 bg-transparent text-gold-200 hover:bg-gold-300/10"}`}
                       >
                         <input
                           type="checkbox"
@@ -238,28 +234,31 @@ function ProductCard({ p, index, featured = false, className = "" }) {
                     );
                   })}
                 </div>
-              </fieldset>
+              </div>
             );
           })}
 
-          <fieldset className="m-0 border-0 p-0">
-            <legend className="mb-1.5 p-0 font-figtree text-[11px] font-bold tracking-[.02em] text-snow/55">Quantidade</legend>
-            <div className="inline-flex items-center gap-1 rounded-full bg-black/25 p-1">
-              <button type="button" aria-label={`Diminuir quantidade de ${p.name}`} disabled={qtd <= 1} onClick={() => setQtd(limitarQtd(qtd - 1))} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[.1] font-figtree text-lg font-bold text-gold-200 transition-colors hover:bg-gold-300/20 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-white/[.1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300">−</button>
-              <output aria-live="polite" className="w-10 text-center font-figtree text-[15px] font-bold tabular-nums text-snow">{qtd}</output>
-              <button type="button" aria-label={`Aumentar quantidade de ${p.name}`} disabled={qtd >= QTD_MAX} onClick={() => setQtd(limitarQtd(qtd + 1))} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[.1] font-figtree text-lg font-bold text-gold-200 transition-colors hover:bg-gold-300/20 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-white/[.1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300">+</button>
+          <div role="group" aria-label="Quantidade" className="grid grid-cols-[4.75rem_1fr] items-center gap-2">
+            <span className="font-figtree text-[11px] font-bold tracking-[.02em] text-snow/55">Quantidade</span>
+            <div className="inline-flex w-fit items-center gap-1 rounded-full bg-black/25 p-1">
+              <button type="button" aria-label={`Diminuir quantidade de ${p.name}`} disabled={qtd <= 1} onClick={() => setQtd(limitarQtd(qtd - 1))} className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[.1] font-figtree text-lg font-bold text-gold-200 transition-colors hover:bg-gold-300/20 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-white/[.1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300">−</button>
+              <output aria-live="polite" className="w-8 text-center font-figtree text-[15px] font-bold tabular-nums text-snow">{qtd}</output>
+              <button type="button" aria-label={`Aumentar quantidade de ${p.name}`} disabled={qtd >= QTD_MAX} onClick={() => setQtd(limitarQtd(qtd + 1))} className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[.1] font-figtree text-lg font-bold text-gold-200 transition-colors hover:bg-gold-300/20 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-white/[.1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300">+</button>
             </div>
-          </fieldset>
+          </div>
         </div>
 
-        <div className="mt-auto flex items-end justify-between gap-3 border-t border-white/10 pt-4">
+        <div className="mt-auto flex items-end justify-between gap-3 border-t border-white/10 pt-3">
           <div aria-live="polite">
             <small className="block font-figtree text-[11px] font-bold tracking-[.02em] text-snow/55">
               {qtd > 1 && price != null ? `Total (${qtd} × ${formatPrice(price)})` : "Valor"}
             </small>
-            <strong className={`font-gloock font-normal ${price != null ? "gold-text text-[1.9rem]" : "text-[1.3rem] text-snow/80"}`}>
+            <strong className={`font-gloock font-normal ${price != null ? "gold-text text-[1.7rem] leading-none" : "text-[1.3rem] text-snow/80"}`}>
               {total != null ? formatPrice(total) : "Sob consulta"}
             </strong>
+            {price != null && (
+              <small className="block font-figtree text-[11.5px] font-semibold text-gold-200/80">{site.pagamento}</small>
+            )}
           </div>
           <motion.button
             type="button"
@@ -307,10 +306,10 @@ function Countdown({ left, className = "" }) {
   ];
   return (
     <div className={className}>
-      <p className="mb-3 flex items-center gap-2 font-figtree text-xs font-bold tracking-[.02em] text-gold-300">
-        <span className="relative flex h-2 w-2">
+      <p className="prazo-blink mb-3 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-berry/70 bg-berry/20 px-3 py-1.5 font-figtree text-[12px] min-[360px]:px-3.5 min-[360px]:text-[13px] font-bold tracking-[.02em] text-snow">
+        <span className="relative flex h-2.5 w-2.5">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-berry opacity-75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-berry" />
+          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-berry" />
         </span>
         Encomendas até {natal.prazo}
       </p>
@@ -406,9 +405,9 @@ export default function NatalLanding() {
                 <Countdown left={left} className="mt-8" />
               </motion.div>
             )}
-            <motion.div variants={fadeUp} className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <GoldButton href="#ceia">Escolher meu doce de Natal</GoldButton>
-              <GlassButton href={hello} external>
+            <motion.div variants={fadeUp} className="mt-9 flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
+              <GoldButton href="#ceia" className="whitespace-nowrap">Escolher meu doce de Natal</GoldButton>
+              <GlassButton href={hello} external className="whitespace-nowrap">
                 <WhatsIcon /> Falar no WhatsApp
               </GlassButton>
             </motion.div>
@@ -547,12 +546,12 @@ export default function NatalLanding() {
 
         {/* ── chamada final ── */}
         <section className="mx-auto max-w-6xl px-4 pb-28 md:px-6">
-          <Reveal className="relative overflow-hidden rounded-[36px] border border-gold-300/25 bg-gradient-to-br from-pine-700/70 via-pine-800/60 to-pine-900/70 px-6 py-14 text-center shadow-[0_40px_100px_-40px_rgb(0_0_0/.9)] backdrop-blur-xl md:px-16 md:py-20">
+          <Reveal className="relative overflow-hidden rounded-[36px] border border-gold-300/25 bg-gradient-to-br from-pine-700/70 via-pine-800/60 to-pine-900/70 px-4 py-14 text-center sm:px-6 shadow-[0_40px_100px_-40px_rgb(0_0_0/.9)] backdrop-blur-xl md:px-16 md:py-20">
             <div aria-hidden="true" className="absolute -top-24 left-1/2 h-56 w-[36rem] -translate-x-1/2 rounded-full bg-gold-400/20 blur-3xl" />
-            <Float className="left-4 top-6 w-12 md:left-12 md:w-16" duration={4.4} tilt={-10}>
+            <Float className="left-4 top-6 hidden w-12 sm:block md:left-12 md:w-16" duration={4.4} tilt={-10}>
               <Ornament tone="red" className="w-full" />
             </Float>
-            <Float className="bottom-6 right-4 w-16 md:right-14 md:w-24" duration={5} delay={0.5} tilt={6}>
+            <Float className="bottom-6 right-4 hidden w-16 sm:block md:right-14 md:w-24" duration={5} delay={0.5} tilt={6}>
               <GiftBox className="w-full" />
             </Float>
 
@@ -575,7 +574,7 @@ export default function NatalLanding() {
                   : "Tudo é feito por encomenda. Então, o quanto antes você pedir, melhor!"}
             </p>
             <div className="relative mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-              <GoldButton href={hello} external>
+              <GoldButton href={hello} external className="whitespace-nowrap">
                 <WhatsIcon /> Encomendar pelo WhatsApp
               </GoldButton>
               <GlassButton href="#ceia">Ver os doces de Natal</GlassButton>
@@ -596,14 +595,19 @@ export default function NatalLanding() {
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="cta-glow flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-6 py-3.5 font-figtree text-[15px] font-bold text-pine-950"
+            className="cta-glow flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-4 py-3.5 font-figtree text-[14px] font-bold text-pine-950 min-[360px]:text-[15px]"
           >
             <CartIcon /> Ver carrinho ({cart.count}) · {formatPrice(cart.total)}
           </button>
         ) : (
-          <GoldButton href={hello} external className="w-full">
+          <a
+            href={hello}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cta-glow flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-4 py-3.5 font-figtree text-[14px] font-bold text-pine-950 no-underline min-[360px]:text-[15px]"
+          >
             <WhatsIcon /> Encomendar meu doce para o Natal
-          </GoldButton>
+          </a>
         )}
       </div>
 
