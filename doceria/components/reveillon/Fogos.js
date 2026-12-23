@@ -4,7 +4,7 @@
 // parado (já escrito) para quem pediu menos movimento no sistema.
 import { useEffect, useRef } from "react";
 
-const CORES = ["#ffe9b0", "#ffd36b", "#ffffff", "#ff9d8a", "#ffb7c6"];
+const CORES = ["#ffe9b0", "#ffd36b", "#ffffff", "#f2b84b"];
 const CICLO = 11000; // sobe, abre, brilha e cai
 const SUBIDA = 900, ABERTURA = 1300, FIM_BRILHO = 8600;
 

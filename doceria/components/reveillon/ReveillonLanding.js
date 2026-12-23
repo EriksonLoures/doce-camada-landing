@@ -8,7 +8,7 @@ import Fogos from "./Fogos";
 import { Onda } from "./Ondas";
 
 const byId = (id) => products.find((p) => p.id === id);
-const pedidos = reveillon.pedidos.map((c) => ({ ...c, p: byId(c.id) })).filter((c) => c.p);
+const doces = reveillon.doces.map(byId).filter(Boolean);
 const lembrancas = reveillon.lembrancas.map(byId).filter(Boolean);
 // "Morangos, mousse de chocolate…": só a primeira palavra com maiúscula.
 const ingredientes = (p) => p.layers.map((l, i) => (i ? l[0].toLowerCase() + l.slice(1) : l)).join(", ");
@@ -51,45 +51,9 @@ function Contagem() {
   );
 }
 
-/* ───────── camadas de cor: escolha pelo pedido do ano ───────── */
-
-function Camadas() {
-  const [aberta, setAberta] = useState(pedidos[0]?.id);
-  return (
-    <div className="rv-camadas">
-      {pedidos.map(({ id, cor, pedido, fundo, tinta, texto, p }) => {
-        const on = aberta === id;
-        return (
-          <div key={id} className={`rv-camada${on ? " aberta" : ""}`} style={{ "--fundo": fundo, "--tinta": tinta }}>
-            <h3>
-              <button type="button" aria-expanded={on} aria-controls={`camada-${id}`} onClick={() => setAberta(on ? null : id)}>
-                <span className="rv-cor">{cor}</span>
-                <span className="rv-pedido">{pedido}</span>
-                <span className="rv-sinal" aria-hidden="true" />
-              </button>
-            </h3>
-            <div className="rv-dentro" id={`camada-${id}`} inert={!on}>
-              <div>
-                <div className="rv-conteudo">
-                  <div>
-                    <p className="rv-nome">{p.name}</p>
-                    <p>{texto}</p>
-                    <a className="rv-btn rv-btn-tinta" href={`#doce-${id}`}>Escolher este doce</a>
-                  </div>
-                  <img src={p.image} alt={p.name} loading="lazy" />
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 /* ───────── card de produto ───────── */
 
-function Card({ p, tom, semFoto = false }) {
+function Card({ p, semFoto = false }) {
   const fixas = p.options.filter((o) => !o.livre);
   const [sel, setSel] = useState(() => Object.fromEntries(fixas.map((o) => [o.label, o.choices[0]])));
   const [extras, setExtras] = useState({});
@@ -115,7 +79,6 @@ function Card({ p, tom, semFoto = false }) {
       {!semFoto && (
         <div className="rv-foto">
           <img src={p.image} alt={p.name} loading="lazy" />
-          {tom && <span className="rv-tom" style={{ background: tom.fundo, color: tom.tinta }}>{tom.cor}: {tom.pedido.toLowerCase()}</span>}
         </div>
       )}
       <div className="rv-corpo">
@@ -184,7 +147,6 @@ export default function ReveillonLanding() {
       <header className="rv-topo">
         <a href="#inicio" className="rv-marca">{site.name}</a>
         <nav>
-          <a href="#pedidos">Cores da virada</a>
           <a href="#doces">Doces</a>
           <a href="#lembrancas">Lembrancinhas</a>
         </nav>
@@ -199,16 +161,16 @@ export default function ReveillonLanding() {
           <div className="rv-chamada">
             <h1>Vire o ano em camadas</h1>
             <p>Tortas, taças e bombons abertos para a ceia de Réveillon, feitos por encomenda.</p>
-            <a className="rv-btn rv-btn-ouro rv-grande" href="#pedidos">Escolher o doce da virada</a>
+            <a className="rv-btn rv-btn-ouro rv-grande" href="#doces">Escolher o doce da virada</a>
           </div>
           <div className="rv-mar">
-            <Onda cor="#1c2f78" topo="46%" n={2} altura={14} fase={0} tempo={13} />
-            <Onda cor="#21459a" topo="54%" n={3} altura={18} fase={-120} tempo={11} />
-            <Onda cor="#2a66b4" topo="62%" n={2} altura={22} fase={-300} tempo={12} />
+            <Onda cor="#3a2612" topo="46%" n={2} altura={14} fase={0} tempo={13} />
+            <Onda cor="#5e3d17" topo="54%" n={3} altura={18} fase={-120} tempo={11} />
+            <Onda cor="#8a5c20" topo="62%" n={2} altura={22} fase={-300} tempo={12} />
             <img ref={taca} className="rv-taca" src="/images/red-velvet-recorte.webp" width="592" height="850" alt="Taça Red Velvet com morangos, entre os números 20 e 27 escritos com fogos" />
-            <Onda cor="#3f8fcb" topo="74%" n={3} altura={24} fase={-60} tempo={9} />
-            <Onda cor="#7dbfe0" topo="81%" n={2} altura={24} fase={-420} tempo={10} />
-            <Onda cor="#c4e4f1" topo="88%" n={3} altura={22} fase={-200} tempo={8} />
+            <Onda cor="#b9832f" topo="74%" n={3} altura={24} fase={-60} tempo={9} />
+            <Onda cor="#dcae58" topo="81%" n={2} altura={24} fase={-420} tempo={10} />
+            <Onda cor="#f3dfb0" topo="88%" n={3} altura={22} fase={-200} tempo={8} />
             <Onda cor="#ffffff" topo="94%" n={2} altura={18} fase={-90} tempo={9} />
           </div>
         </section>
@@ -219,21 +181,13 @@ export default function ReveillonLanding() {
           {reveillon.promo && <p className="rv-prazo">{reveillon.promo}</p>}
         </section>
 
-        <section className="rv-secao" id="pedidos">
-          <div className="rv-cabeca">
-            <h2>Qual é o seu pedido para {reveillon.ano}?</h2>
-            <p>Na virada, cada cor traz um desejo. Escolha o seu e veja o doce que combina com ele.</p>
-          </div>
-          <Camadas />
-        </section>
-
         <section className="rv-secao" id="doces">
           <div className="rv-cabeca">
             <h2>Doces para a ceia da virada</h2>
             <p>Escolha o tamanho, veja o valor e monte o seu pedido.</p>
           </div>
           <div className="rv-grade">
-            {pedidos.map((c) => <Card key={c.id} p={c.p} tom={c} />)}
+            {doces.map((p) => <Card key={p.id} p={p} />)}
           </div>
         </section>
 
@@ -258,11 +212,11 @@ export default function ReveillonLanding() {
           </div>
           <div className="rv-horizonte">
             <span className="rv-sol" aria-hidden="true" />
-            <Onda cor="#f08a6c" topo="50%" n={2} altura={16} tempo={12} />
+            <Onda cor="#dcae58" topo="50%" n={2} altura={16} tempo={12} />
             <img src="/images/bombom-uva-recorte.webp" alt="Bombom Aberto de Uva" loading="lazy" />
-            <Onda cor="#c95a6b" topo="72%" n={3} altura={22} fase={-120} tempo={10} />
-            <Onda cor="#5c3a78" topo="83%" n={2} altura={22} fase={-300} tempo={11} />
-            <Onda cor="#141c4d" topo="92%" n={3} altura={18} fase={-60} tempo={9} />
+            <Onda cor="#b9832f" topo="72%" n={3} altura={22} fase={-120} tempo={10} />
+            <Onda cor="#6b4519" topo="83%" n={2} altura={22} fase={-300} tempo={11} />
+            <Onda cor="#17110c" topo="92%" n={3} altura={18} fase={-60} tempo={9} />
           </div>
         </section>
       </main>
