@@ -94,12 +94,14 @@ export const detalhesItem = (product, sel, extras) => {
 
 // Mensagem única do carrinho para o WhatsApp, fácil de ler para quem recebe.
 // No WhatsApp, *texto* fica em negrito.
-export const pedidoCarrinho = (itens, { natal = false, id = null, cliente = null } = {}) => {
+export const pedidoCarrinho = (itens, { natal = false, reveillon = false, teste = false, id = null, cliente = null } = {}) => {
   const linhas = [];
+  const festa = natal ? ["🎄", "de Natal"] : reveillon ? ["🎆", "de Réveillon"] : null;
+  if (teste) linhas.push("*TESTE: não é um pedido de verdade*", "");
   if (id) linhas.push(`*Pedido ${id}*`, "");
   linhas.push(
-    natal ? "Olá, Doce Camada! 🎄" : "Olá, Doce Camada!",
-    natal ? "Gostaria de fazer esta encomenda de Natal:" : "Gostaria de fazer esta encomenda:",
+    festa ? `Olá, Doce Camada! ${festa[0]}` : "Olá, Doce Camada!",
+    festa ? `Gostaria de fazer esta encomenda ${festa[1]}:` : "Gostaria de fazer esta encomenda:",
     ""
   );
   if (cliente) {

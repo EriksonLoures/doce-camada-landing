@@ -21,7 +21,7 @@ const qbtn =
 const campo =
   "block w-full rounded-xl border border-solid border-white/15 bg-white/[.06] px-4 py-3.5 font-figtree text-[15px] text-snow placeholder:text-snow/40 focus:border-gold-300 focus:outline-none";
 
-export default function CartDrawer({ open, onClose }) {
+export default function CartDrawer({ open, onClose, festa = { natal: true } }) {
   const { items, count, total, temSobConsulta, setQtd, remove, clear } = useCart();
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export default function CartDrawer({ open, onClose }) {
     };
   }, [open, onClose]);
 
-  const pedido = useEnvioPedido({ items, total, temSobConsulta, natal: true });
+  const pedido = useEnvioPedido({ items, total, temSobConsulta, ...festa });
 
   return (
     <AnimatePresence>

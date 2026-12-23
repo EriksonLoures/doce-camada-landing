@@ -95,7 +95,7 @@ export const AVISO_TIPO = {
   retirada: "📍 R. Girassol, 400, Vila das Flores, Betim.",
 };
 
-export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) {
+export function useEnvioPedido({ items, total, temSobConsulta, natal = false, reveillon = false, teste = false }) {
   const [dados, setDados] = useState(VAZIO);
   const [tipo, setTipoState] = useState(""); // "entrega" ou "retirada": nada vem marcado
   const [dataTexto, setDataTexto] = useState("");
@@ -195,7 +195,8 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
     }
 
     setEnviando(true);
-    const id = await registrar({
+    // No modo de teste, o pedido não entra na planilha.
+    const id = teste ? null : await registrar({
       nome: cliente.nome,
       whatsapp: cliente.whatsapp,
       endereco,
@@ -207,7 +208,7 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
     setEnviando(false);
     setUltimoId(id);
 
-    const url = waLink(pedidoCarrinho(items, { natal, id, cliente: { nome: cliente.nome, whatsapp: cliente.whatsapp, tipo, data: dataBR(data), endereco: tipo === "entrega" ? endereco : null } }));
+    const url = waLink(pedidoCarrinho(items, { natal, reveillon, teste, id, cliente: { nome: cliente.nome, whatsapp: cliente.whatsapp, tipo, data: dataBR(data), endereco: tipo === "entrega" ? endereco : null } }));
     if (aba && !aba.closed) aba.location.href = url;
     else window.location.href = url;
   };
