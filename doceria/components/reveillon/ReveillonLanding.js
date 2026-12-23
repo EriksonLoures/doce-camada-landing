@@ -1,11 +1,10 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { site, products, waLink, priceFor, formatPrice, gruposLivres, alternar, limitarQtd, favoritas, QTD_MAX } from "../../data/site";
 import { reveillon } from "../../data/reveillon";
 import CartDrawer, { CartIcon } from "../natal/CartDrawer";
 import { useCart } from "../cart/useCart";
-import Fogos from "./Fogos";
-import { Onda } from "./Ondas";
+import { Bandeja, Brilhos, Filete } from "./Enfeites";
 
 const byId = (id) => products.find((p) => p.id === id);
 const doces = reveillon.doces.map(byId).filter(Boolean);
@@ -124,7 +123,7 @@ function Card({ p, semFoto = false }) {
             <button type="button" aria-label="Aumentar quantidade" disabled={qtd >= QTD_MAX} onClick={() => setQtd(limitarQtd(qtd + 1))}>+</button>
           </div>
           <strong aria-live="polite">{price != null ? formatPrice(price * qtd) : "Sob consulta"}</strong>
-          <button type="button" className="rv-btn rv-btn-noite" onClick={adicionar}>
+          <button type="button" className="rv-btn rv-btn-grafite" onClick={adicionar}>
             {added ? "✓ Adicionado" : <><CartIcon /> Adicionar</>}
           </button>
         </div>
@@ -138,7 +137,6 @@ function Card({ p, semFoto = false }) {
 export default function ReveillonLanding() {
   const cart = useCart();
   const [cartOpen, setCartOpen] = useState(false);
-  const taca = useRef(null);
 
   return (
     <div className="reveillon-page">
@@ -157,21 +155,20 @@ export default function ReveillonLanding() {
 
       <main>
         <section className="rv-hero" id="inicio">
-          <Fogos ancora={taca} />
           <div className="rv-chamada">
             <h1>Vire o ano em camadas</h1>
+            <Filete />
             <p>Tortas, taças e bombons abertos para a ceia de Réveillon, feitos por encomenda.</p>
             <a className="rv-btn rv-btn-ouro rv-grande" href="#doces">Escolher o doce da virada</a>
           </div>
-          <div className="rv-mar">
-            <Onda cor="#3a2612" topo="46%" n={2} altura={14} fase={0} tempo={13} />
-            <Onda cor="#5e3d17" topo="54%" n={3} altura={18} fase={-120} tempo={11} />
-            <Onda cor="#8a5c20" topo="62%" n={2} altura={22} fase={-300} tempo={12} />
-            <img ref={taca} className="rv-taca" src="/images/red-velvet-recorte.webp" width="592" height="850" alt="Taça Red Velvet com morangos, entre os números 20 e 27 escritos com fogos" />
-            <Onda cor="#b9832f" topo="74%" n={3} altura={24} fase={-60} tempo={9} />
-            <Onda cor="#dcae58" topo="81%" n={2} altura={24} fase={-420} tempo={10} />
-            <Onda cor="#f3dfb0" topo="88%" n={3} altura={22} fase={-200} tempo={8} />
-            <Onda cor="#ffffff" topo="94%" n={2} altura={18} fase={-90} tempo={9} />
+          <div className="rv-mesa">
+            <Brilhos />
+            <div className="rv-ano">
+              <span aria-hidden="true">{String(reveillon.ano).slice(0, 2)}</span>
+              <img src="/images/red-velvet-recorte.webp" width="627" height="900" alt={`Taça Red Velvet com morangos, servida entre os números de ${reveillon.ano}`} />
+              <span aria-hidden="true">{String(reveillon.ano).slice(2)}</span>
+            </div>
+            <Bandeja />
           </div>
         </section>
 
@@ -184,6 +181,7 @@ export default function ReveillonLanding() {
         <section className="rv-secao" id="doces">
           <div className="rv-cabeca">
             <h2>Doces para a ceia da virada</h2>
+            <Filete />
             <p>Escolha o tamanho, veja o valor e monte o seu pedido.</p>
           </div>
           <div className="rv-grade">
@@ -195,6 +193,7 @@ export default function ReveillonLanding() {
           <div className="rv-secao">
             <div className="rv-cabeca">
               <h2>Uma lembrancinha para quem abriu a casa</h2>
+              <Filete />
               <p>Biscoitos amanteigados em saquinho ou caixinha de 100g, prontos para presentear.</p>
             </div>
             <div className="rv-dupla">
@@ -204,19 +203,16 @@ export default function ReveillonLanding() {
           </div>
         </section>
 
-        <section className="rv-amanhecer">
+        <section className="rv-final">
           <div className="rv-chamada">
             <h2>Comece {reveillon.ano} com a sobremesa garantida</h2>
+            <Filete />
             <p>Tudo é feito por encomenda. Quanto antes você pedir, melhor!</p>
-            <a className="rv-btn rv-btn-noite rv-grande" href={ola} target="_blank" rel="noopener noreferrer">Encomendar pelo WhatsApp</a>
+            <a className="rv-btn rv-btn-grafite rv-grande" href={ola} target="_blank" rel="noopener noreferrer">Encomendar pelo WhatsApp</a>
           </div>
-          <div className="rv-horizonte">
-            <span className="rv-sol" aria-hidden="true" />
-            <Onda cor="#dcae58" topo="50%" n={2} altura={16} tempo={12} />
-            <img src="/images/bombom-uva-recorte.webp" alt="Bombom Aberto de Uva" loading="lazy" />
-            <Onda cor="#b9832f" topo="72%" n={3} altura={22} fase={-120} tempo={10} />
-            <Onda cor="#6b4519" topo="83%" n={2} altura={22} fase={-300} tempo={11} />
-            <Onda cor="#17110c" topo="92%" n={3} altura={18} fase={-60} tempo={9} />
+          <div className="rv-servido">
+            <img src="/images/bombom-uva-recorte.webp" width="864" height="620" alt="Bombom Aberto de Uva" loading="lazy" />
+            <Bandeja />
           </div>
         </section>
       </main>
