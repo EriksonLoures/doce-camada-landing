@@ -1,0 +1,169 @@
+/* Página de Réveillon: prata e dourado, visual clássico.
+   O Tailwind entra só para o carrinho, que é o mesmo da página de Natal;
+   aqui as cores "pine" viram grafite. */
+@import "tailwindcss/theme.css" layer(theme);
+@tailwind utilities source(none);
+@source "../../components/natal/CartDrawer.js";
+
+@theme {
+  --color-pine-950: #2a2d33;
+  --color-gold-200: #ffedbd;
+  --color-gold-300: #ffd980;
+  --color-gold-500: #f0b23c;
+  --color-gold-400: #f7c55c;
+  --color-snow: #ffffff;
+  --font-gloock: var(--display), Georgia, serif;
+  --font-figtree: var(--body), system-ui, sans-serif;
+}
+
+.reveillon-page {
+  --grafite: #2a2d33;
+  --suave: #5c626c;
+  --prata: #c6cbd2;
+  --prata-clara: #eef0f3;
+  --ouro: #b58a35;
+  --folha: linear-gradient(105deg, #b08430, #f1dc9f 32%, #c79d45 55%, #f5e6b8 78%, #b58a35);
+  background: #fff;
+  color: var(--grafite);
+  font-family: var(--font-figtree);
+  overflow-x: clip;
+}
+:where(.reveillon-page) :is(h1, h2, h3) { font-family: var(--font-gloock); font-weight: 400; margin: 0; text-wrap: balance; }
+:where(.reveillon-page) :where(main) :is(h1, h2, h3) { color: inherit; }
+:where(.reveillon-page) button { border: 0; background: none; cursor: pointer; padding: 0; color: inherit; font: inherit; }
+.reveillon-page :focus-visible { outline: 3px solid var(--ouro); outline-offset: 3px; }
+.gold-text { color: var(--color-gold-300); }
+
+/* Botões */
+.rv-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 44px; padding: .6rem 1.2rem; border-radius: 4px;
+  font: 700 .95rem/1.2 var(--font-figtree); text-decoration: none; white-space: nowrap;
+  transition: filter .2s ease, background-color .2s ease;
+}
+.reveillon-page .rv-btn-ouro { background: var(--folha); color: var(--grafite); }
+.reveillon-page .rv-btn-ouro:hover { filter: brightness(1.06); }
+.reveillon-page .rv-btn-grafite { background: var(--grafite); color: #fff; }
+.reveillon-page .rv-btn-grafite:hover { background: #454a53; }
+.rv-grande { min-height: 54px; padding-inline: 1.8rem; font-size: 1.05rem; }
+
+/* Topo */
+.rv-teste { background: var(--grafite); color: #fff; text-align: center; font-size: .88rem; font-weight: 600; padding: .5rem 1rem; }
+.rv-topo {
+  position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .7rem max(1rem, calc((100vw - 1180px) / 2)); background: #fff; border-bottom: 1px solid var(--ouro);
+}
+.rv-marca { font: 400 1.35rem/1 var(--font-gloock); text-decoration: none; white-space: nowrap; }
+.rv-topo nav { display: none; gap: 1.8rem; }
+.rv-topo nav a { font-weight: 600; font-size: .95rem; text-decoration: none; }
+.rv-topo nav a:hover { color: #84611c; }
+.rv-topo .rv-btn b { min-width: 1.4rem; padding: .1rem .35rem; border-radius: 99px; background: var(--grafite); color: #fff; font-size: .8rem; }
+
+/* Abertura: cetim prateado com moldura dourada */
+.rv-hero, .rv-final { position: relative; overflow: hidden; background: linear-gradient(112deg, #d3d7dd, #f8f9fb 24%, #cfd4da 47%, #f3f5f7 68%, #c4c9d0); }
+.rv-hero::before, .rv-final::before { content: ""; position: absolute; inset: 14px; border: 4px double var(--ouro); pointer-events: none; }
+.rv-chamada { position: relative; display: grid; justify-items: center; gap: .9rem; padding: clamp(2.4rem, 5.5vh, 4rem) 2rem 0; text-align: center; }
+.rv-chamada h1, .rv-chamada h2 { font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.06; }
+.rv-chamada p { max-width: 36rem; font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.5; }
+.rv-chamada .rv-btn { margin-top: .4rem; }
+.rv-filete { width: 200px; height: auto; }
+.rv-mesa { position: relative; max-width: 1080px; margin: clamp(1.6rem, 4vh, 2.4rem) auto 0; padding: 0 2rem 2.2rem; }
+.rv-ano { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: clamp(.4rem, 2vw, 1.8rem); }
+.rv-ano span {
+  flex: 1; font: 400 clamp(4.9rem, 21vw, 14.5rem)/1 var(--font-gloock); padding-bottom: 12%;
+  background: var(--folha); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.rv-ano span:first-child { text-align: right; }
+.rv-ano img { width: clamp(104px, 20vw, 226px); height: auto; }
+.rv-bandeja { display: block; width: min(100%, 640px); height: auto; margin: -9% auto 0; }
+.rv-mesa .rv-bandeja { width: min(74%, 560px); margin-top: clamp(-66px, -5.6vw, -26px); }
+.rv-brilho { position: absolute; animation: rv-brilha 3.6s ease-in-out infinite; }
+@keyframes rv-brilha { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1); } }
+
+/* Contagem */
+.rv-faixa { padding: 2.2rem 1rem 0; text-align: center; }
+.rv-contagem > p { font-size: 1.1rem; font-weight: 600; }
+.rv-contagem dl { display: flex; justify-content: center; margin: .9rem 0 0; }
+.rv-contagem dl div { display: flex; flex-direction: column; gap: .3rem; min-width: clamp(4.6rem, 20vw, 7rem); }
+.rv-contagem dl div + div { border-left: 1px solid var(--ouro); }
+.rv-contagem dd { margin: 0; font: 400 clamp(2.2rem, 6vw, 3.2rem)/1 var(--font-gloock); font-variant-numeric: tabular-nums; }
+.rv-contagem dt { color: var(--suave); font-size: .9rem; }
+.rv-feliz { font: 400 clamp(2rem, 6vw, 3.2rem)/1.1 var(--font-gloock); }
+.rv-prazo { margin-top: 1rem; font-weight: 600; }
+
+/* Seções */
+.rv-secao { max-width: 1212px; margin: 0 auto; padding: clamp(3.5rem, 8vw, 5.5rem) 1rem 0; }
+.rv-cabeca { display: grid; justify-items: center; gap: .9rem; max-width: 44rem; margin: 0 auto clamp(1.8rem, 4vw, 2.8rem); text-align: center; }
+.rv-cabeca h2 { font-size: clamp(2rem, 4.2vw, 3rem); line-height: 1.1; }
+.rv-cabeca p { color: var(--suave); font-size: 1.1rem; }
+
+/* Cards: moldura prateada fina */
+.rv-grade { display: grid; gap: 1.6rem; }
+.rv-card { display: flex; flex-direction: column; padding: .8rem; background: #fff; border: 1px solid var(--prata); border-radius: 6px; scroll-margin-top: 5.5rem; }
+.rv-foto { overflow: hidden; border-radius: 2px; }
+.rv-foto img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+/* A foto da taça é vertical: mostra os morangos e corta a borda clara da direita. */
+#doce-red-velvet img { object-position: 50% 12%; transform: scale(1.04); transform-origin: 0 0; }
+.rv-corpo { display: flex; flex: 1; flex-direction: column; gap: .9rem; padding: 1.2rem .5rem .4rem; }
+.rv-corpo h3 { font-size: 1.6rem; line-height: 1.12; text-align: center; }
+.rv-favorita { margin-top: -.5rem; color: #84611c; font-weight: 700; font-size: .92rem; text-align: center; }
+.rv-lista { color: var(--suave); line-height: 1.5; text-align: center; text-wrap: balance; }
+.rv-corpo fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.rv-corpo legend { color: inherit; padding: 0 0 .4rem; font-size: .9rem; font-weight: 600; }
+.rv-corpo input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rv-corpo label { position: relative; cursor: pointer; }
+.rv-seg { display: flex; border: 1px solid var(--prata); border-radius: 4px; overflow: hidden; }
+.rv-seg label { flex: 1; display: flex; }
+.rv-seg label + label { border-left: 1px solid var(--prata); }
+.rv-seg span { flex: 1; display: grid; place-items: center; min-height: 44px; padding: .4rem .5rem; text-align: center; font-size: .92rem; font-weight: 600; line-height: 1.2; }
+.rv-seg label:hover span { background: var(--prata-clara); }
+.rv-seg input:checked + span { background: linear-gradient(#e2e5ea, #c6cbd2); box-shadow: inset 0 -3px var(--ouro); }
+.rv-livres { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rv-livres span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 1rem; border: 1px dashed #8b919b; border-radius: 4px; font-size: .92rem; font-weight: 600; }
+.rv-livres input:checked + span { background: #f3e6c2; border: 1px solid var(--ouro); }
+.rv-corpo input:focus-visible + span { outline: 3px solid var(--ouro); outline-offset: -3px; }
+.rv-pe { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .9rem; margin-top: auto; padding-top: .4rem; }
+.rv-pe strong { justify-self: end; font: 400 1.8rem/1 var(--font-gloock); }
+.rv-pe .rv-btn { grid-column: 1 / -1; }
+.rv-qtd { display: inline-flex; align-items: center; border: 1px solid var(--prata); border-radius: 4px; }
+.rv-qtd button { width: 44px; height: 42px; font-size: 1.25rem; font-weight: 700; }
+.rv-qtd button:hover:enabled { background: var(--prata-clara); }
+.rv-qtd button:disabled { opacity: .35; cursor: default; }
+.rv-qtd output { min-width: 1.6rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Lembrancinhas */
+.rv-lembrancas { margin-top: clamp(3.5rem, 8vw, 5.5rem); background: var(--prata-clara); padding-bottom: clamp(3.5rem, 8vw, 5.5rem); }
+.rv-dupla { display: grid; gap: 1.6rem; }
+.rv-dupla > img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
+
+/* Encerramento */
+.rv-servido { position: relative; padding: 2.2rem 1.6rem 3rem; }
+.rv-servido img { position: relative; z-index: 1; display: block; width: min(66vw, 440px); height: auto; margin: 0 auto; }
+.rv-servido .rv-bandeja { margin-top: clamp(-84px, -13vw, -44px); }
+.rv-rodape { background: #fff; color: var(--suave); padding: 1.5rem 1rem 7rem; text-align: center; font-size: .92rem; }
+.reveillon-page .rv-rodape p { color: inherit; margin: 0; }
+
+.rv-barra { position: fixed; inset: auto 0 0; z-index: 40; padding: .7rem 1rem max(.7rem, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--ouro); }
+.rv-barra .rv-btn { width: 100%; min-height: 50px; }
+
+@media (max-width: 767px) { .rv-brilho { display: none; } }
+@media (min-width: 640px) {
+  .rv-grade, .rv-dupla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rv-dupla > img { grid-column: 1 / -1; max-height: 420px; }
+}
+@media (min-width: 768px) {
+  .rv-topo nav { display: flex; }
+  .rv-barra { display: none; }
+  .rv-rodape { padding-bottom: 1.5rem; }
+}
+@media (min-width: 1000px) {
+  .rv-grade { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .rv-grade .rv-card { grid-column: span 2; }
+  .rv-grade .rv-card:nth-child(-n + 2) { grid-column: span 3; }
+  .rv-grade .rv-card:nth-child(-n + 2) img { aspect-ratio: 16 / 10; }
+  .rv-dupla { grid-template-columns: .9fr 1fr 1fr; }
+  .rv-dupla > img { grid-column: auto; max-height: none; aspect-ratio: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveillon-page *, .reveillon-page *::before, .reveillon-page *::after { animation: none !important; transition: none !important; }
+}
