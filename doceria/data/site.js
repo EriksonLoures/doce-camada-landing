@@ -4,6 +4,8 @@ export const site = {
   // WhatsApp da loja: (31) 99251-6864, com DDI 55, só dígitos.
   whatsapp: "5531992516864",
   instagram: "",
+  // Aviso mostrado junto aos valores (cards, carrinho e mensagem do WhatsApp).
+  pagamento: "No dinheiro ou Pix",
   // Planilha Google "Pedidos Doce Camada" (Apps Script implantado como app da Web).
   // Cada pedido enviado pelo carrinho vira uma linha e volta com um ID (DC-0001).
   planilha: "https://script.google.com/macros/s/AKfycbzMPGMCejbbl-6NlSqKX5kJlPnaIpXHa8Aws-f7j7DIy58lAMhtfiXfP_mXvf60g1a25w/exec",
@@ -139,6 +141,7 @@ export const pedidoCarrinho = (itens, { natal = false, id = null, cliente = null
   linhas.push("━━━━━━━━━━━━");
   linhas.push(`*Total do pedido: ${formatPrice(total)}*`);
   linhas.push(`${qtdTotal} ${qtdTotal === 1 ? "item" : "itens"}${sobConsulta ? ", com itens sob consulta" : ""}`);
+  linhas.push(`_Valores ${site.pagamento.charAt(0).toLowerCase()}${site.pagamento.slice(1)}_`);
   linhas.push("");
   linhas.push(
     cliente && cliente.data

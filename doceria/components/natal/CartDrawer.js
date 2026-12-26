@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { formatPrice, products, detalhesItem, QTD_MAX } from "../../data/site";
+import { site, formatPrice, products, detalhesItem, QTD_MAX } from "../../data/site";
 import { useCart } from "../cart/useCart";
 import { useEnvioPedido, CAMPOS, AVISO_TIPO } from "../cart/useEnvioPedido";
 
@@ -115,7 +115,10 @@ export default function CartDrawer({ open, onClose }) {
                       </small>
                       {temSobConsulta && <small className="block font-figtree text-[11px] text-snow/50">Mais itens sob consulta</small>}
                     </div>
-                    <strong className="gold-text font-gloock text-[2rem] font-normal">{formatPrice(total)}</strong>
+                    <div className="text-right">
+                      <strong className="gold-text block font-gloock text-[2rem] font-normal leading-none">{formatPrice(total)}</strong>
+                      <small className="mt-1 block font-figtree text-[11.5px] font-semibold text-gold-200/80">{site.pagamento}</small>
+                    </div>
                   </div>
                   <form onSubmit={pedido.enviar} noValidate className="space-y-6">
                     <div>

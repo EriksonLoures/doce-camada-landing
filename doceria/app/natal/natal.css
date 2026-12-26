@@ -51,3 +51,13 @@
 
 /* Botões sem o estilo padrão do navegador (não há preflight do Tailwind aqui). */
 :where(.natal-page) button { border: 0; background: none; cursor: pointer; padding: 0; color: inherit; font-family: inherit; }
+
+/* "Encomendas até…" piscando para chamar atenção (para quem não pede menos movimento). */
+@keyframes prazo-blink {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgb(199 31 58 / .55); }
+  50% { opacity: .55; box-shadow: 0 0 18px 4px rgb(199 31 58 / .55); }
+}
+.prazo-blink { animation: prazo-blink 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .prazo-blink { animation: none; }
+}
