@@ -1,5 +1,5 @@
 "use client";
-// Carrinho compartilhado entre a home de Natal e o /cardapio.
+// Carrinho compartilhado entre a página inicial, o /cardapio e o /natal.
 // Fica salvo no navegador (localStorage), então não some ao recarregar a página.
 import { useSyncExternalStore } from "react";
 import { limitarQtd } from "../../data/site";
