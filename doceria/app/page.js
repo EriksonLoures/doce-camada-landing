@@ -1,6 +1,8 @@
 // Página inicial: tema original da Doce Camada.
 // Para um tema de época (ex.: Natal), troque este arquivo pelo conteúdo de app/natal/page.js,
 // ajustando os caminhos, e devolva este conteúdo a app/cardapio/page.js.
+import DestaqueReveillon from "../components/reveillon/DestaqueReveillon";
+import "../components/reveillon/destaque.css";
 import Menu from "../components/Menu";
 import { site, waLink } from "../data/site";
 
@@ -19,6 +21,7 @@ export default function Home() {
       </header>
 
       <main>
+        <DestaqueReveillon />
         <section className="hero">
           <div className="hero-text">
             <span className="eyebrow">Doceria por encomenda</span>
