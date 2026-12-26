@@ -174,7 +174,7 @@ export function useEnvioPedido({ items, total, temSobConsulta, natal = false }) 
     if (end) return avisar(end.erro, end.name);
     const qual = tipo === "entrega" ? "da entrega" : "da retirada";
     if (!dataTexto) return avisar(`Escreva a data ${qual} (dd/mm/aaaa).`, "data");
-    if (!data) return avisar(`Escreva a data ${qual} no formato dd/mm/aaaa, por exemplo 20/12/2026.`, "data");
+    if (!data) return avisar(`Escreva a data ${qual} no formato dd/mm/aaaa, por exemplo 20/01/2027.`, "data");
     if (data < dataMinima()) return avisar(`A data ${qual} precisa ser a partir de amanhã.`, "data");
     setErro("");
     try { window.localStorage.setItem(KEY, JSON.stringify(cliente)); } catch {}
