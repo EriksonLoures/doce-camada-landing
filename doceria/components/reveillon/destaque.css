@@ -1,0 +1,32 @@
+/* Destaque de Réveillon no topo da página inicial.
+   Usa os tokens do site (app/globals.css); o dourado fica só no ano. */
+.reveillon { max-width: var(--wrap); margin: auto; padding: var(--space-lg) var(--gutter) 0; }
+.reveillon-inner {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+  padding: clamp(1.4rem, 3vw, 2.2rem) clamp(1.4rem, 4vw, 3rem);
+  background: linear-gradient(100deg, var(--surface) 20%, var(--berry-soft) 75%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.reveillon .eyebrow { margin-bottom: var(--space-2xs); }
+.reveillon h2 { font-size: var(--fs-section); }
+.reveillon p { max-width: 38ch; margin: .7rem 0 1.3rem; color: var(--muted); font-size: var(--fs-lead); }
+.reveillon-ano { display: flex; align-items: center; justify-content: center; gap: clamp(.3rem, 1.2vw, 1rem); }
+.reveillon-ano span {
+  font: 400 clamp(5rem, 13vw, 9.6rem)/1 var(--font-display);
+  padding-bottom: 6%;
+  background: linear-gradient(160deg, #e3bd6c, #b98a35);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.reveillon-ano img { width: clamp(100px, 14vw, 160px); height: auto; filter: drop-shadow(0 12px 12px rgb(var(--shadow-rgb) / .22)); }
+
+@media (max-width: 760px) {
+  .reveillon-inner { grid-template-columns: 1fr; text-align: center; }
+  .reveillon p { margin-inline: auto; }
+}
